@@ -49,7 +49,10 @@ import {
   recordInvoicePaymentApi,
   deleteInvoicePaymentApi,
   deleteInvoice,
+  exportEInvoiceJsonApi,
   exportGstr1CsvApi,
+  exportTallyXmlApi,
+  fetchGstr1ComplianceApi,
   convertQuoteToInvoiceApi,
   sendDocumentWhatsAppApi,
 } from '@/lib/invoices-api';
@@ -171,7 +174,7 @@ export default function InvoicesPage() {
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
   const [notes, setNotes] = useState(
-    'Goods/Services supplied from Noida Electronic City, Uttar Pradesh. 100% GST compliant tax invoice.',
+    '100% GST compliant Rule-46 tax invoice.',
   );
   const [items, setItems] = useState<
     { description: string; hsnSac: string; quantity: number; unitPrice: number }[]
@@ -193,6 +196,8 @@ export default function InvoicesPage() {
     'all' | 'current' | '1_15_days' | '16_30_days' | '30_plus_days'
   >('all');
   const [isExportingCsv, setIsExportingCsv] = useState(false);
+  const [isExportingTallyXml, setIsExportingTallyXml] = useState(false);
+  const [isExportingGstrJson, setIsExportingGstrJson] = useState(false);
   const [upiQrModalInv, setUpiQrModalInv] = useState<Invoice | null>(null);
   const [dispatchModalInv, setDispatchModalInv] = useState<Invoice | null>(null);
   const [reminderToast, setReminderToast] = useState<string | null>(null);
@@ -255,8 +260,17 @@ export default function InvoicesPage() {
       .catch(() => {});
   }, []);
 
-  // Support pre-filling from query params (e.g. from a Deal or Lead page)
+  // Support pre-filling from query params (e.g. from a Deal, Lead, or Quotations link)
   useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    if (
+      requestedTab === 'compliance' ||
+      requestedTab === 'recovery' ||
+      requestedTab === 'invoices'
+    ) {
+      setActiveWorkspaceTab(requestedTab);
+    }
+
     const prefillClient = searchParams.get('client');
     const prefillAmount = searchParams.get('amount');
     const prefillPhone = searchParams.get('phone');
@@ -740,6 +754,77 @@ export default function InvoicesPage() {
     }
   };
 
+  const handleExportTallyXmlQuick = async () => {
+    setIsExportingTallyXml(true);
+    setErrorMsg(null);
+    try {
+      const res = await exportTallyXmlApi({ includeMasters: true });
+      const blob = new Blob([res.xml], { type: 'application/xml;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.filename || `Leadsetu-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setReminderToast(
+        `Exported native TallyPrime XML (${res.voucherCount} Sales/Receipt vouchers + Ledger Masters).`,
+      );
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err));
+    } finally {
+      setIsExportingTallyXml(false);
+    }
+  };
+
+  const handleExportGstr1AndEInvoiceJsonQuick = async (
+    mode: 'gstr1' | 'einvoice',
+  ) => {
+    setIsExportingGstrJson(true);
+    setErrorMsg(null);
+    try {
+      if (mode === 'gstr1') {
+        const res = await fetchGstr1ComplianceApi();
+        const filename = `GSTR1_${res.seller.gstin || 'UNREGISTERED'}_${res.period.filingPeriodCode}.json`;
+        const blob = new Blob([JSON.stringify(res.portalJson, null, 2)], {
+          type: 'application/json;charset=utf-8;',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setReminderToast(
+          `Downloaded GST Portal GSTR-1 JSON (${filename}) for CA upload.`,
+        );
+      } else {
+        const res = await exportEInvoiceJsonApi();
+        const blob = new Blob([JSON.stringify(res.eInvoices, null, 2)], {
+          type: 'application/json;charset=utf-8;',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setReminderToast(
+          `Downloaded E-Invoice & E-Way JSON (${res.invoiceCount} IRP v1.1 invoices · ${res.ewayRequiredCount} E-Way ₹50K+).`,
+        );
+      }
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err));
+    } finally {
+      setIsExportingGstrJson(false);
+    }
+  };
+
   const handlePickCatalogProduct = (rowIdx: number, productId: string) => {
     const prod = catalogProducts.find((p) => p.id === productId);
     if (!prod) return;
@@ -784,16 +869,54 @@ export default function InvoicesPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={handleExportTallyXmlQuick}
+            disabled={isExportingTallyXml}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-xs font-bold text-indigo-800 transition-all"
+          >
+            {isExportingTallyXml ? (
+              <Loader2 className="w-4 h-4 animate-spin text-indigo-700" />
+            ) : (
+              <Download className="w-4 h-4 text-indigo-700" />
+            )}
+            Tally XML
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleExportGstr1AndEInvoiceJsonQuick('gstr1')}
+            disabled={isExportingGstrJson}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-xs font-bold text-sky-800 transition-all"
+          >
+            {isExportingGstrJson ? (
+              <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
+            ) : (
+              <FileText className="w-4 h-4 text-sky-700" />
+            )}
+            GSTR-1 JSON
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleExportGstr1AndEInvoiceJsonQuick('einvoice')}
+            disabled={isExportingGstrJson}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-xs font-bold text-amber-800 transition-all"
+          >
+            <Truck className="w-4 h-4 text-amber-700" />
+            E-Invoice / E-Way JSON
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportGstr1}
             disabled={isExportingCsv}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition-all"
           >
             {isExportingCsv ? (
               <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
             ) : (
               <Download className="w-4 h-4 text-emerald-700" />
             )}
-            Export CA GSTR-1 / Tally CSV
+            GSTR-1 CSV
           </button>
 
           <button

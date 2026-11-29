@@ -1295,6 +1295,11 @@ export interface SuperAdminContactInquiryItem {
   status: ContactInquiryStatus;
   ownerNotes: string;
   source: string;
+  demoDate?: string;
+  demoSlotTime24?: string;
+  demoSlotLabel?: string;
+  bookingRef?: string;
+  bookedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

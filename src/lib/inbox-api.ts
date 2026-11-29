@@ -536,3 +536,57 @@ export async function simulateBotFlowStepApi(payload: {
   );
   return data;
 }
+
+export interface InstagramConfigDto {
+  enabled: boolean;
+  webhookKey: string;
+  webhookPath: string;
+  verifyToken: string;
+  igBusinessAccountId: string;
+  igUsername: string;
+  hasAccessToken: boolean;
+  accessTokenMask: string;
+  autoCommentToDm: boolean;
+  commentKeywords: string;
+  autoReplyDmText: string;
+  lastReceivedAt: string;
+  lastSummary: string;
+}
+
+export async function fetchInstagramConfigApi(): Promise<InstagramConfigDto> {
+  const { data } = await apiClient.get<InstagramConfigDto>(
+    '/inbox/instagram-config',
+  );
+  return data;
+}
+
+export async function updateInstagramConfigApi(payload: {
+  enabled?: boolean;
+  verifyToken?: string;
+  igBusinessAccountId?: string;
+  igUsername?: string;
+  accessToken?: string;
+  clearAccessToken?: boolean;
+  autoCommentToDm?: boolean;
+  commentKeywords?: string;
+  autoReplyDmText?: string;
+}): Promise<InstagramConfigDto> {
+  const { data } = await apiClient.patch<InstagramConfigDto>(
+    '/inbox/instagram-config',
+    payload,
+  );
+  return data;
+}
+
+export async function simulateInstagramEventApi(payload: {
+  type?: 'dm' | 'comment';
+  senderName?: string;
+  handle?: string;
+  message?: string;
+}): Promise<Conversation> {
+  const { data } = await apiClient.post<Conversation>(
+    '/inbox/instagram-config/simulate',
+    payload,
+  );
+  return data;
+}

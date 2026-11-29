@@ -465,8 +465,8 @@ export default function Header({
 
   return (
     <>
-      <header className="h-14 sm:h-16 bg-white/90 dark:bg-[#09111F]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_16px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_4px_24px_-8px_rgba(0,0,0,0.55)] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-colors relative z-40 overflow-visible">
-        <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0 max-w-md lg:max-w-lg">
+      <header className="h-14 sm:h-16 w-full min-w-0 bg-white/90 dark:bg-[#09111F]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_16px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_4px_24px_-8px_rgba(0,0,0,0.55)] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 transition-colors relative z-40 overflow-visible">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-md lg:max-w-lg">
           {onOpenMobileMenu && (
             <button
               type="button"
@@ -483,10 +483,10 @@ export default function Header({
               type="button"
               onClick={() => router.back()}
               title="Go Back to Previous Tab"
-              className="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 rounded-xl border border-slate-200/85 dark:border-white/[0.09] bg-slate-100/80 dark:bg-white/[0.04] text-xs font-semibold text-brand-navy dark:text-slate-200 hover:border-brand-blue/60 hover:text-brand-blue hover:bg-white dark:hover:bg-white/[0.08] transition-all shrink-0"
+              className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl border border-slate-200/85 dark:border-white/[0.09] bg-slate-100/80 dark:bg-white/[0.04] text-xs font-semibold text-brand-navy dark:text-slate-200 hover:border-brand-blue/60 hover:text-brand-blue hover:bg-white dark:hover:bg-white/[0.08] transition-all shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Back</span>
+              <span className="hidden lg:inline">Back</span>
             </button>
           )}
 
@@ -498,22 +498,22 @@ export default function Header({
               setPaletteOpen(true);
             }}
             title="Search leads, deals, invoices, or quick actions (Ctrl+K)"
-            className="h-9 sm:h-[38px] sm:w-full min-w-0 flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-3.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/[0.08] text-xs sm:text-[13px] text-slate-400 dark:text-slate-400 hover:border-brand-blue/60 hover:bg-white dark:hover:bg-white/[0.07] transition-all text-left group shadow-xs"
+            className="h-9 sm:h-[38px] flex-1 min-w-[38px] flex items-center justify-between gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/[0.08] text-xs sm:text-[13px] text-slate-400 dark:text-slate-400 hover:border-brand-blue/60 hover:bg-white dark:hover:bg-white/[0.07] transition-all text-left group shadow-xs"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="w-4 h-4 text-slate-400 group-hover:text-brand-blue dark:group-hover:text-sky-400 transition-colors shrink-0" />
-              <span className="hidden sm:inline truncate">
-                Search leads, GSTINs, deals, invoices, tickets...
+              <span className="hidden lg:inline truncate">
+                Search leads, GSTINs, deals, invoices...
               </span>
             </span>
-            <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/75 dark:bg-white/[0.07] border border-slate-300/70 dark:border-white/10 text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
+            <kbd className="hidden xl:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/75 dark:bg-white/[0.07] border border-slate-300/70 dark:border-white/10 text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
               <Command className="w-2.5 h-2.5" /> K
             </kbd>
           </button>
         </div>
 
         {/* Right Status & Segmented Action Dock */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {user?.maskPhones && (
             <span
               title="Anti-Data-Leak Shield active: client mobile numbers are masked"
@@ -604,7 +604,7 @@ export default function Header({
                   title="Ask Leadsetu AI Copilot (Tenant-Scoped RAG)"
                 >
                   <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="hidden md:inline whitespace-nowrap">
+                  <span className="hidden lg:inline whitespace-nowrap">
                     Ask AI
                   </span>
                 </button>
@@ -744,7 +744,7 @@ export default function Header({
                 />
               </div>
 
-              <div className="text-left hidden md:block min-w-0 max-w-[180px]">
+              <div className="text-left hidden xl:block min-w-0 max-w-[170px]">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-extrabold text-brand-navy dark:text-white capitalize truncate">
                     {user?.name || 'User'}
@@ -783,7 +783,7 @@ export default function Header({
               className="h-8 inline-flex items-center gap-1.5 text-[11px] font-bold px-2 sm:px-2.5 rounded-xl bg-slate-200/75 dark:bg-white/[0.06] border border-slate-300/65 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-500/40 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-all"
             >
               <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              <span className="hidden md:inline">Sign Out</span>
+              <span className="hidden xl:inline">Sign Out</span>
             </button>
           </div>
         </div>

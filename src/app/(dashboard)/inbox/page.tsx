@@ -72,6 +72,8 @@ function InboxPageContent() {
     setActiveId,
     statusFilter,
     setStatusFilter,
+    channelFilter,
+    setChannelFilter,
     search,
     setSearch,
     isLoading,
@@ -127,9 +129,14 @@ function InboxPageContent() {
     );
   }
 
+  const hasActiveFilter =
+    Boolean(search.trim()) ||
+    statusFilter !== 'all' ||
+    channelFilter !== 'all';
+
   return (
     <>
-      {conversations.length === 0 ? (
+      {conversations.length === 0 && !hasActiveFilter ? (
         <div className="h-[calc(100vh-7rem)] bg-white dark:bg-[#0D1628] rounded-3xl border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center p-8 text-center space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
             <MessageSquare className="w-7 h-7" />
@@ -183,6 +190,8 @@ function InboxPageContent() {
               onSearchChange={setSearch}
               statusFilter={statusFilter}
               onStatusFilterChange={setStatusFilter}
+              channelFilter={channelFilter}
+              onChannelFilterChange={setChannelFilter}
               onNewConversation={() => setStartModalOpen(true)}
               onOpenTemplates={openTemplateManager}
               onOpenBotBuilder={() => setBotBuilderOpen(true)}

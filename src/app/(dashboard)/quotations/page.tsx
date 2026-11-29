@@ -27,6 +27,9 @@ import {
   FileText,
   QrCode,
   Sparkles,
+  Download,
+  FileJson,
+  Truck,
 } from 'lucide-react';
 import { InvoiceUpiQrModal } from '@/components/invoices/UpiQrAndDispatchModals';
 import ActionDialogModal from '@/components/ui/ActionDialogModal';
@@ -35,6 +38,9 @@ import {
   createInvoice,
   deleteInvoice,
   convertQuoteToInvoiceApi,
+  exportEInvoiceJsonApi,
+  exportTallyXmlApi,
+  fetchGstr1ComplianceApi,
   sendDocumentWhatsAppApi,
 } from '@/lib/invoices-api';
 import { fetchProductsApi } from '@/lib/products-api';
@@ -88,6 +94,9 @@ export default function QuotationsPage() {
   const [isMutating, setIsMutating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [exportingType, setExportingType] = useState<
+    null | 'tally' | 'gstr1' | 'einvoice'
+  >(null);
 
   // Create Quotation Modal State
   const [createOpen, setCreateOpen] = useState(false);
@@ -110,7 +119,7 @@ export default function QuotationsPage() {
     new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
   const [notes, setNotes] = useState(
-    'Proforma Quotation & B2B Commercial Proposal valid for 15 days. 50% advance with Purchase Order, balance 50% prior to dispatch from Noida Electronic City.',
+    'Proforma Quotation & B2B Commercial Proposal valid for 15 days. 50% advance with Purchase Order, balance 50% prior to dispatch.',
   );
   const [items, setItems] = useState<
     { description: string; hsnSac: string; quantity: number; unitPrice: number }[]
@@ -378,6 +387,64 @@ export default function QuotationsPage() {
     }
   };
 
+  const handleQuickComplianceExport = async (
+    mode: 'tally' | 'gstr1' | 'einvoice',
+  ) => {
+    setExportingType(mode);
+    setErrorMsg(null);
+    try {
+      const download = (filename: string, content: string, mime: string) => {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      };
+
+      if (mode === 'tally') {
+        const res = await exportTallyXmlApi({ includeMasters: true });
+        download(
+          res.filename || `Leadsetu-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`,
+          res.xml,
+          'application/xml;charset=utf-8;',
+        );
+        setToastMsg(
+          `Downloaded TallyPrime XML (${res.voucherCount} Sales/Receipt vouchers + Ledger Masters).`,
+        );
+      } else if (mode === 'gstr1') {
+        const res = await fetchGstr1ComplianceApi();
+        const filename = `GSTR1_${res.seller.gstin || 'UNREGISTERED'}_${res.period.filingPeriodCode}.json`;
+        download(
+          filename,
+          JSON.stringify(res.portalJson, null, 2),
+          'application/json;charset=utf-8;',
+        );
+        setToastMsg(
+          `Downloaded GST Portal GSTR-1 JSON (${filename}) for CA filing.`,
+        );
+      } else {
+        const res = await exportEInvoiceJsonApi();
+        download(
+          res.filename,
+          JSON.stringify(res.eInvoices, null, 2),
+          'application/json;charset=utf-8;',
+        );
+        setToastMsg(
+          `Downloaded E-Invoice / E-Way JSON (${res.invoiceCount} IRP v1.1 invoices).`,
+        );
+      }
+      setTimeout(() => setToastMsg(null), 4500);
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err));
+    } finally {
+      setExportingType(null);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     setIsMutating(true);
     try {
@@ -471,13 +538,41 @@ export default function QuotationsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/invoices"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-all"
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={exportingType !== null}
+            onClick={() => void handleQuickComplianceExport('tally')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-xs font-bold text-indigo-800 transition-all disabled:opacity-50"
           >
-            <FileText className="w-4 h-4 text-brand-blue" />
-            View {segCopy.invoicePageTitle.split('&')[0].trim()}
+            {exportingType === 'tally' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>Tally XML</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={exportingType !== null}
+            onClick={() => void handleQuickComplianceExport('gstr1')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition-all disabled:opacity-50"
+          >
+            {exportingType === 'gstr1' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileJson className="w-3.5 h-3.5" />
+            )}
+            <span>GSTR-1 JSON</span>
+          </button>
+
+          <Link
+            href="/invoices?tab=compliance"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-all"
+          >
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span>CA Compliance Workbench</span>
           </Link>
 
           <button
@@ -725,6 +820,12 @@ export default function QuotationsPage() {
                         <div className="text-[10px] text-slate-400">
                           Taxable: ₹{q.taxableAmount.toLocaleString('en-IN')}
                         </div>
+                        {q.grandTotal >= 50000 && (
+                          <div className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-1">
+                            <Truck className="w-2.5 h-2.5" />
+                            <span>E-Way Prep ({q.gstin ? 'B2B GSTIN Ready' : 'Needs GSTIN'})</span>
+                          </div>
+                        )}
                       </td>
 
                       <td className="py-4 px-4">

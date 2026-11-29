@@ -11,6 +11,10 @@ interface ConversationListProps {
   onSearchChange: (val: string) => void;
   statusFilter: 'all' | 'open' | 'resolved';
   onStatusFilterChange: (val: 'all' | 'open' | 'resolved') => void;
+  channelFilter?: 'all' | 'whatsapp' | 'instagram' | 'indiamart';
+  onChannelFilterChange?: (
+    val: 'all' | 'whatsapp' | 'instagram' | 'indiamart',
+  ) => void;
   onNewConversation: () => void;
   onOpenTemplates: () => void;
   onOpenBotBuilder?: () => void;
@@ -25,6 +29,8 @@ export default function ConversationList({
   onSearchChange,
   statusFilter,
   onStatusFilterChange,
+  channelFilter = 'all',
+  onChannelFilterChange,
   onNewConversation,
   onOpenTemplates,
   onOpenBotBuilder,
@@ -108,11 +114,40 @@ export default function ConversationList({
             </button>
           ))}
         </div>
+
+        {onChannelFilterChange && (
+          <div className="flex flex-wrap gap-1">
+            {[
+              { id: 'all' as const, label: 'All Channels' },
+              { id: 'whatsapp' as const, label: 'WhatsApp' },
+              { id: 'instagram' as const, label: 'Instagram DM' },
+              { id: 'indiamart' as const, label: 'IndiaMART' },
+            ].map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => onChannelFilterChange(ch.id)}
+                className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
+                  channelFilter === ch.id
+                    ? 'bg-brand-blue/15 text-brand-blue border-brand-blue/40 dark:bg-brand-blue/25 dark:text-blue-300'
+                    : 'bg-slate-50 dark:bg-[#111D33] text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-white/10'
+                }`}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Threads List */}
       <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-white/10">
-        {conversations.map((conv) => {
+        {conversations.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            No conversations match your current search or channel filter.
+          </div>
+        ) : (
+        conversations.map((conv) => {
           const isSelected = conv.id === activeId;
           const unread = conv.unreadCount || 0;
           return (
@@ -132,7 +167,9 @@ export default function ConversationList({
                   background:
                     conv.channel === 'whatsapp'
                       ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                      : 'linear-gradient(135deg, #17243A 0%, #3978EA 100%)',
+                      : conv.channel === 'instagram'
+                        ? 'linear-gradient(135deg, #E1306C 0%, #833AB4 100%)'
+                        : 'linear-gradient(135deg, #17243A 0%, #3978EA 100%)',
                 }}
               >
                 {conv.contactName[0]?.toUpperCase()}
@@ -172,7 +209,8 @@ export default function ConversationList({
               </div>
             </button>
           );
-        })}
+        })
+        )}
       </div>
     </div>
   );

@@ -50,6 +50,8 @@ import OmnichannelConnectorsPanel from '@/components/integrations/OmnichannelCon
 import MetaLeadAdsOAuthPanel from '@/components/integrations/MetaLeadAdsOAuthPanel';
 import UniversalWebhooksManager from '@/components/integrations/UniversalWebhooksManager';
 import WorkspaceLaunchChecklist from '@/components/integrations/WorkspaceLaunchChecklist';
+import ChromeExtensionPanel from '@/components/integrations/ChromeExtensionPanel';
+import InstagramDmPanel from '@/components/integrations/InstagramDmPanel';
 
 interface FacebookSdkLoginResponse {
   authResponse?: {
@@ -164,7 +166,7 @@ export default function IntegrationsSettingsPage() {
     null,
   );
   const [activeChannelTab, setActiveChannelTab] = useState<
-    'whatsapp' | 'indiamart' | 'webhooks' | 'meta' | 'omnichannel'
+    'whatsapp' | 'indiamart' | 'webhooks' | 'meta' | 'omnichannel' | 'chrome_ext'
   >('whatsapp');
 
   // Built-In Leadsetu WhatsApp Onboarding state (only essential company info)
@@ -585,7 +587,7 @@ export default function IntegrationsSettingsPage() {
   const isWhatsAppLive = Boolean(waConfig?.enabled && waConfig?.configured);
 
   const connectors: {
-    id: 'whatsapp' | 'indiamart' | 'webhooks' | 'meta' | 'omnichannel';
+    id: 'whatsapp' | 'indiamart' | 'webhooks' | 'meta' | 'omnichannel' | 'chrome_ext';
     name: string;
     shortLabel: string;
     desc: string;
@@ -629,21 +631,30 @@ export default function IntegrationsSettingsPage() {
     },
     {
       id: 'meta',
-      name: '4. Meta Lead Ads & CAPI ROAS',
-      shortLabel: 'Meta Ads & CAPI',
-      desc: 'Facebook & Instagram Lead Form OAuth mapper + Click-to-WhatsApp Conversions API.',
+      name: '4. Meta Ads, Instagram DM & CAPI',
+      shortLabel: 'Meta Ads · IG DM · CAPI',
+      desc: 'Facebook/IG Lead Forms, Instagram DM & Comment-to-DM inbox, and Click-to-WhatsApp ROAS.',
       status: 'Graph API v25.0',
-      meta: 'LeadSubmitted · Qualified · Purchase ₹',
+      meta: 'Lead Forms · IG DM · CAPI ₹',
       badgeColor: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
     },
     {
       id: 'omnichannel',
-      name: '5. Justdial, TradeIndia & Booking',
-      shortLabel: 'Justdial · TradeIndia · Booking',
-      desc: 'Marketplace inquiry webhooks & public embeddable demo booking scheduler.',
+      name: '5. Google Ads, Justdial & TradeIndia',
+      shortLabel: 'Google Ads · Justdial · TradeIndia',
+      desc: 'Google Ads Lead Forms, Marketplace webhooks/pull & embeddable scheduler.',
       status: 'Multi-Channel Ready',
       meta: 'Round-robin & territory routing',
       badgeColor: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+    },
+    {
+      id: 'chrome_ext',
+      name: '6. Chrome Side Panel Clipper',
+      shortLabel: 'Chrome Extension',
+      desc: '1-click capture & CRM lookup from LinkedIn, Gmail, WhatsApp Web & portals.',
+      status: 'Manifest V3 Ready',
+      meta: '30-Day Extension JWT Auth',
+      badgeColor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
     },
   ];
 
@@ -688,8 +699,8 @@ export default function IntegrationsSettingsPage() {
         onSelectChannel={(tab) => setActiveChannelTab(tab)}
       />
 
-      {/* 5-Card Interactive Channel Selector Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* 6-Card Interactive Channel Selector Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         {connectors.map((c) => {
           const isSelected = activeChannelTab === c.id;
           return (
@@ -1257,18 +1268,26 @@ export default function IntegrationsSettingsPage() {
         </div>
       )}
 
-      {/* ─── TAB 4: META LEAD ADS OAUTH + CLICK-TO-WHATSAPP CAPI ────────── */}
+      {/* ─── TAB 4: META LEAD ADS OAUTH, INSTAGRAM DM + CAPI ROAS ────────── */}
       {activeChannelTab === 'meta' && (
         <div className="space-y-6">
           <MetaLeadAdsOAuthPanel />
+          <InstagramDmPanel />
           <MetaCapiPanel />
         </div>
       )}
 
-      {/* ─── TAB 5: JUSTDIAL, TRADEINDIA & EMBEDDABLE BOOKING SCHEDULER ──── */}
+      {/* ─── TAB 5: GOOGLE ADS, JUSTDIAL, TRADEINDIA & BOOKING SCHEDULER ── */}
       {activeChannelTab === 'omnichannel' && (
         <div className="space-y-6">
           <OmnichannelConnectorsPanel />
+        </div>
+      )}
+
+      {/* ─── TAB 6: CHROME EXTENSION SIDE PANEL CLIPPER ────────────────── */}
+      {activeChannelTab === 'chrome_ext' && (
+        <div className="space-y-6">
+          <ChromeExtensionPanel />
         </div>
       )}
     </div>

@@ -249,7 +249,7 @@ export default function MessageComposer({
               <span>{aiSuggestedReply}</span>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 max-w-full">
             {onGenerateAiDraft && (
               <button
                 type="button"
@@ -280,8 +280,8 @@ export default function MessageComposer({
       )}
 
       {/* Dynamic Workspace Templates + Meta Templates + Manage Link */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:flex-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto w-full xl:flex-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {templatesLoading && activeTemplates.length === 0 ? (
             <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
               <Loader2 className="w-3 h-3 animate-spin" /> Loading templates...
@@ -305,7 +305,7 @@ export default function MessageComposer({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           {metaTemplates.length > 0 && (
             <div className="relative">
               <button

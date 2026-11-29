@@ -139,10 +139,10 @@ export default function MessageThread({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#F4F7FC] dark:bg-[#081020] overflow-hidden">
-      {/* Clean Single-Row Top Thread Header */}
-      <div className="px-3 sm:px-5 py-2.5 sm:py-3 bg-white dark:bg-[#0D1628] border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4">
+      {/* Clean Responsive Top Thread Header */}
+      <div className="px-3 sm:px-5 py-2.5 sm:py-3 bg-white dark:bg-[#0D1628] border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {/* Left: Back (mobile/tablet) + Buyer Identity & CRM / Calling Status */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-[200px] flex-1 overflow-hidden">
           {onBackToList && (
             <button
               type="button"
@@ -157,18 +157,29 @@ export default function MessageThread({
           <div
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-extrabold text-xs sm:text-sm text-white shrink-0"
             style={{
-              background: 'linear-gradient(135deg, #17243A 0%, #3978EA 100%)',
+              background:
+                conversation.channel === 'instagram'
+                  ? 'linear-gradient(135deg, #E1306C 0%, #833AB4 100%)'
+                  : conversation.channel === 'whatsapp'
+                    ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
+                    : 'linear-gradient(135deg, #17243A 0%, #3978EA 100%)',
             }}
           >
             {conversation.contactName[0]?.toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               <h3 className="font-extrabold text-xs sm:text-sm text-brand-navy dark:text-white truncate">
                 {conversation.contactName}
               </h3>
-              <span className="hidden sm:inline-flex shrink-0 text-[10px] font-bold uppercase px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
-                {conversation.channel}
+              <span
+                className={`hidden sm:inline-flex shrink-0 text-[10px] font-bold uppercase px-1.5 sm:px-2 py-0.5 rounded-md border ${
+                  conversation.channel === 'instagram'
+                    ? 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                }`}
+              >
+                {conversation.channel === 'instagram' ? 'Instagram DM' : conversation.channel}
               </span>
               {(conversation.adPlatform === 'meta_ctwa' ||
                 Boolean(conversation.ctwaClid) ||
@@ -185,7 +196,7 @@ export default function MessageThread({
                 </span>
               )}
               {conversation.linkedEntityType && conversation.linkedEntityId ? (
-                <div className="hidden md:inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-blue dark:text-blue-300 shrink-0">
+                <div className="hidden xl:inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-blue dark:text-blue-300 shrink-0">
                   <Link
                     href={getEntityHref(
                       conversation.linkedEntityType,
@@ -236,8 +247,8 @@ export default function MessageThread({
           </div>
         </div>
 
-        {/* Right: Clean Compact Action Controls (Never Wraps into 2-Line Blocks) */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right: Compact Action Controls */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 max-w-full">
           {/* Primary WhatsApp Voice Call CTA */}
           {conversation.channel === 'whatsapp' &&
             (hasLinkedLead ? (
@@ -395,7 +406,7 @@ export default function MessageThread({
                       setToolsOpen(false);
                       onOpenLinkModal();
                     }}
-                    className="md:hidden w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left font-semibold text-brand-blue dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10"
+                    className="xl:hidden w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left font-semibold text-brand-blue dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-white/10"
                   >
                     <Link2 className="w-3.5 h-3.5 shrink-0" />
                     <span>

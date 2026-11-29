@@ -146,6 +146,21 @@ export async function fetchGstr1ComplianceApi(
   return data;
 }
 
+export async function exportEInvoiceJsonApi(params?: {
+  month?: string;
+}): Promise<{
+  filename: string;
+  month: string;
+  invoiceCount: number;
+  ewayRequiredCount: number;
+  eInvoices: Array<Record<string, unknown>>;
+}> {
+  const { data } = await apiClient.get('/invoices/export/einvoice-json', {
+    params: params?.month && params.month !== 'all' ? { month: params.month } : undefined,
+  });
+  return data;
+}
+
 export async function updateSellerGstProfileApi(payload: {
   companyName?: string;
   gstin?: string;

@@ -12,6 +12,7 @@ import {
   FlaskConical,
   Globe,
   Loader2,
+  Megaphone,
   RefreshCw,
   Save,
   Share2,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   fetchLeadConnectorsApi,
+  pullTradeIndiaNowApi,
   simulateConnectorWebhookApi,
   updateBookingStatusApi,
   updateLeadConnectorsApi,
@@ -53,7 +55,7 @@ export default function OmnichannelConnectorsPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<
-    'meta' | 'justdial' | 'tradeindia' | 'booking'
+    'meta' | 'google_ads' | 'justdial' | 'tradeindia' | 'booking'
   >('meta');
 
   // Meta Lead Ads state
@@ -86,6 +88,15 @@ export default function OmnichannelConnectorsPanel() {
   const [tiProfileId, setTiProfileId] = useState('');
   const [tiApiKey, setTiApiKey] = useState('');
   const [tiAutoWa, setTiAutoWa] = useState(true);
+  const [tiPullEnabled, setTiPullEnabled] = useState(false);
+  const [tiPollInterval, setTiPollInterval] = useState(15);
+  const [pullingTi, setPullingTi] = useState(false);
+
+  // Google Ads Lead Form state
+  const [gadsEnabled, setGadsEnabled] = useState(true);
+  const [gadsSecretKey, setGadsSecretKey] = useState('');
+  const [gadsCampaignFilter, setGadsCampaignFilter] = useState('');
+  const [gadsAutoWa, setGadsAutoWa] = useState(true);
 
   // Booking Scheduler state
   const [bkEnabled, setBkEnabled] = useState(true);
@@ -134,6 +145,13 @@ export default function OmnichannelConnectorsPanel() {
     setTiProfileId(res.tradeindiaWebhook.profileId);
     setTiApiKey('');
     setTiAutoWa(res.tradeindiaWebhook.autoWhatsAppWelcome);
+    setTiPullEnabled(Boolean(res.tradeindiaWebhook.pullEnabled));
+    setTiPollInterval(res.tradeindiaWebhook.pollIntervalMinutes || 15);
+
+    setGadsEnabled(res.googleAdsWebhook?.enabled !== false);
+    setGadsSecretKey(res.googleAdsWebhook?.secretKey || '');
+    setGadsCampaignFilter(res.googleAdsWebhook?.campaignFilter || '');
+    setGadsAutoWa(res.googleAdsWebhook?.autoWhatsAppWelcome !== false);
 
     setBkEnabled(res.bookingScheduler.enabled);
     setBkSlug(res.bookingScheduler.slug);
@@ -206,6 +224,14 @@ export default function OmnichannelConnectorsPanel() {
           profileId: tiProfileId.trim(),
           apiKey: tiApiKey.trim() || undefined,
           autoWhatsAppWelcome: tiAutoWa,
+          pullEnabled: tiPullEnabled,
+          pollIntervalMinutes: Number(tiPollInterval) || 15,
+        },
+        googleAdsWebhook: {
+          enabled: gadsEnabled,
+          secretKey: gadsSecretKey.trim() || undefined,
+          campaignFilter: gadsCampaignFilter.trim(),
+          autoWhatsAppWelcome: gadsAutoWa,
         },
         bookingScheduler: {
           enabled: bkEnabled,
@@ -233,7 +259,11 @@ export default function OmnichannelConnectorsPanel() {
   };
 
   const handleSimulate = async (
-    channel: 'meta_lead_ads' | 'justdial_feed' | 'tradeindia_feed',
+    channel:
+      | 'meta_lead_ads'
+      | 'justdial_feed'
+      | 'tradeindia_feed'
+      | 'google_ads_webhook',
   ) => {
     setSimulating(channel);
     setError(null);
@@ -248,6 +278,23 @@ export default function OmnichannelConnectorsPanel() {
       setError(getErrorMessage(err));
     } finally {
       setSimulating(null);
+    }
+  };
+
+  const handlePullTradeIndiaNow = async () => {
+    setPullingTi(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await pullTradeIndiaNowApi({ simulateIfNoKey: true });
+      setNotice(
+        `${res.summaryText} · TradeIndia Inquiry Pull completed.`,
+      );
+      await loadData();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setPullingTi(false);
     }
   };
 
@@ -286,6 +333,7 @@ export default function OmnichannelConnectorsPanel() {
   const metaUrl = `${backendOrigin}${data.endpoints.metaLeadAdsWebhookPath}`;
   const jdUrl = `${backendOrigin}${data.endpoints.justdialWebhookPath}`;
   const tiUrl = `${backendOrigin}${data.endpoints.tradeindiaWebhookPath}`;
+  const gadsUrl = `${backendOrigin}${data.endpoints.googleAdsWebhookPath}`;
   const bookingUrl = `${webOrigin}${data.endpoints.bookingPublicPath}`;
   const iframeSnippet = `<iframe src="${bookingUrl}?embed=1" style="width:100%;min-height:640px;border:0;border-radius:16px;" loading="lazy"></iframe>`;
 
@@ -298,7 +346,7 @@ export default function OmnichannelConnectorsPanel() {
           </div>
           <div>
             <h2 className="text-base font-extrabold text-brand-navy dark:text-white">
-              Zero-Leakage Acquisition: Meta Lead Ads, Justdial, TradeIndia &amp; Booking Scheduler
+              Zero-Leakage Acquisition: Meta, Google Ads, Justdial, TradeIndia &amp; Booking
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Every inquiry &amp; booked slot is deduplicated, auto-routed round-robin/by city, and greeted on WhatsApp within &lt;10 seconds.
@@ -331,8 +379,9 @@ export default function OmnichannelConnectorsPanel() {
       <div className="flex flex-wrap gap-2">
         {[
           { id: 'meta' as const, label: 'Meta Lead Ads Webhook', icon: Globe },
+          { id: 'google_ads' as const, label: 'Google Ads Lead Forms', icon: Megaphone },
           { id: 'justdial' as const, label: 'Justdial Webhook', icon: Store },
-          { id: 'tradeindia' as const, label: 'TradeIndia Webhook', icon: Zap },
+          { id: 'tradeindia' as const, label: 'TradeIndia Webhook + Pull', icon: Zap },
           {
             id: 'booking' as const,
             label: `Embeddable Booking Scheduler (${data.recentBookings.length})`,
@@ -647,6 +696,117 @@ export default function OmnichannelConnectorsPanel() {
           </div>
         )}
 
+        {/* GOOGLE ADS LEAD FORMS */}
+        {activeSubTab === 'google_ads' && (
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#111D33] border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-extrabold text-brand-navy dark:text-white text-sm">
+                  Google Ads Lead Form Extension Webhook (`POST`)
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Paste this Webhook URL &amp; Google Key into Google Ads → Assets → Lead Forms → Webhook integration to capture Search, YouTube &amp; PMax leads (`source: google_ads`) with GCLID &amp; Campaign ID.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={gadsEnabled}
+                    onChange={(e) => setGadsEnabled(e.target.checked)}
+                  />
+                  <span>Enabled</span>
+                </label>
+                <button
+                  type="button"
+                  disabled={simulating === 'google_ads_webhook'}
+                  onClick={() => void handleSimulate('google_ads_webhook')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold"
+                >
+                  {simulating === 'google_ads_webhook' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <FlaskConical className="w-3.5 h-3.5" />
+                  )}
+                  <span>Simulate Google Ads Lead</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-[#0D1628] border border-slate-200 dark:border-white/10">
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold text-slate-400 uppercase">
+                  Google Ads Webhook URL
+                </div>
+                <div className="font-mono text-[11px] truncate text-brand-navy dark:text-slate-200">
+                  {gadsUrl}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText('gadsUrl', gadsUrl)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/10 font-bold shrink-0"
+              >
+                {copiedKey === 'gadsUrl' ? (
+                  <Check className="w-3 h-3 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3 h-3" />
+                )}
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="font-bold">Google Key (`google_key`)</label>
+                  <button
+                    type="button"
+                    onClick={() => copyText('gadsKey', gadsSecretKey)}
+                    className="text-[10px] font-bold text-brand-blue hover:underline"
+                  >
+                    {copiedKey === 'gadsKey' ? 'Copied!' : 'Copy Key'}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={gadsSecretKey}
+                  onChange={(e) => setGadsSecretKey(e.target.value)}
+                  placeholder="lsgads_..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block font-bold mb-1">
+                  Optional Campaign ID / Name Filter (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={gadsCampaignFilter}
+                  onChange={(e) => setGadsCampaignFilter(e.target.value)}
+                  placeholder="e.g. search-b2b, 20938471"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628]"
+                />
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gadsAutoWa}
+                onChange={(e) => setGadsAutoWa(e.target.checked)}
+              />
+              <span>Auto-send &lt;10s WhatsApp welcome message on Google Ads lead</span>
+            </label>
+
+            {data.googleAdsWebhook?.lastLeadSummary && (
+              <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
+                Last Capture ({data.googleAdsWebhook.lastReceivedAt?.slice(0, 16).replace('T', ' ')} UTC): {data.googleAdsWebhook.lastLeadSummary}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* TRADEINDIA */}
         {activeSubTab === 'tradeindia' && (
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#111D33] border border-slate-200/80 dark:border-white/10 space-y-4">
@@ -753,14 +913,64 @@ export default function OmnichannelConnectorsPanel() {
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={tiAutoWa}
-                onChange={(e) => setTiAutoWa(e.target.checked)}
-              />
-              <span>Auto-send &lt;10s WhatsApp welcome message on TradeIndia inquiry</span>
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-white/10">
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={tiAutoWa}
+                    onChange={(e) => setTiAutoWa(e.target.checked)}
+                  />
+                  <span>Auto-send &lt;10s WhatsApp welcome message on TradeIndia inquiry</span>
+                </label>
+
+                <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={tiPullEnabled}
+                    onChange={(e) => setTiPullEnabled(e.target.checked)}
+                  />
+                  <span>Enable Scheduled TradeIndia Pull API</span>
+                </label>
+
+                {tiPullEnabled && (
+                  <label className="inline-flex items-center gap-1.5 font-bold">
+                    <span className="text-slate-500">Every</span>
+                    <select
+                      value={tiPollInterval}
+                      onChange={(e) => setTiPollInterval(Number(e.target.value))}
+                      className="px-2 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628]"
+                    >
+                      <option value={5}>5 mins</option>
+                      <option value={10}>10 mins</option>
+                      <option value={15}>15 mins</option>
+                      <option value={30}>30 mins</option>
+                      <option value={60}>60 mins</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={pullingTi}
+                onClick={() => void handlePullTradeIndiaNow()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-blue/15 text-brand-blue border border-brand-blue/30 font-extrabold hover:bg-brand-blue/20 disabled:opacity-50"
+              >
+                {pullingTi ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-3.5 h-3.5" />
+                )}
+                <span>Pull Inquiries Now</span>
+              </button>
+            </div>
+
+            {data.tradeindiaWebhook.lastPullSummary && (
+              <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
+                Last Scheduled Pull ({data.tradeindiaWebhook.lastPullAt?.slice(0, 16).replace('T', ' ')} UTC): {data.tradeindiaWebhook.lastPullSummary}
+              </div>
+            )}
           </div>
         )}
 

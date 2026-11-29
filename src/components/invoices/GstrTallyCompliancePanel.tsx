@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  exportEInvoiceJsonApi,
   exportGstr1CsvApi,
   exportTallyXmlApi,
   fetchGstr1ComplianceApi,
@@ -138,6 +139,29 @@ export default function GstrTallyCompliancePanel() {
     setNotice(
       `Downloaded official GST Portal GSTR-1 JSON (${filename}) covering B2B, B2CS & HSN Table 12.`,
     );
+  };
+
+  const handleDownloadEInvoiceJson = async () => {
+    setBusyAction('einvoice-json');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await exportEInvoiceJsonApi({
+        ...(month !== 'all' ? { month } : {}),
+      });
+      downloadFile(
+        res.filename,
+        JSON.stringify(res.eInvoices, null, 2),
+        'application/json;charset=utf-8;',
+      );
+      setNotice(
+        `Downloaded ${res.filename} (${res.invoiceCount} IRP v1.1 invoices · ${res.ewayRequiredCount} flagged >= ₹50K for E-Way Bill Part-A/B).`,
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handleDownloadTallyXml = async (previewOnly = false) => {
@@ -350,6 +374,20 @@ export default function GstrTallyCompliancePanel() {
             >
               <FileJson className="w-4 h-4" />
               <span>Download GST Portal GSTR-1 JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleDownloadEInvoiceJson()}
+              disabled={busyAction !== null}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs disabled:opacity-50"
+            >
+              {busyAction === 'einvoice-json' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Truck className="w-4 h-4" />
+              )}
+              <span>E-Invoice &amp; E-Way JSON (IRP v1.1)</span>
             </button>
 
             <button

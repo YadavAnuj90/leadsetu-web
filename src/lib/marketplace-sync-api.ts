@@ -47,7 +47,9 @@ export interface MarketplaceSyncLogDto {
     | 'indiamart_pull'
     | 'justdial_feed'
     | 'tradeindia_feed'
+    | 'tradeindia_pull'
     | 'meta_lead_ads'
+    | 'google_ads_webhook'
     | 'booking_widget'
     | 'sandbox_sim';
   mode: 'live_api' | 'sandbox';
@@ -186,6 +188,7 @@ export interface LeadConnectorsOverviewResponse {
     metaLeadAdsWebhookPath: string;
     justdialWebhookPath: string;
     tradeindiaWebhookPath: string;
+    googleAdsWebhookPath: string;
     bookingPublicPath: string;
   };
   metaLeadAds: {
@@ -222,6 +225,18 @@ export interface LeadConnectorsOverviewResponse {
     profileId: string;
     hasApiKey: boolean;
     apiKeyMask: string;
+    autoWhatsAppWelcome: boolean;
+    pullEnabled: boolean;
+    pollIntervalMinutes: number;
+    lastPullAt: string;
+    lastPullSummary: string;
+    lastReceivedAt: string;
+    lastLeadSummary: string;
+  };
+  googleAdsWebhook: {
+    enabled: boolean;
+    secretKey: string;
+    campaignFilter: string;
     autoWhatsAppWelcome: boolean;
     lastReceivedAt: string;
     lastLeadSummary: string;
@@ -282,7 +297,15 @@ export async function updateLeadConnectorsApi(payload: {
     profileId: string;
     apiKey: string;
     autoWhatsAppWelcome: boolean;
+    pullEnabled: boolean;
+    pollIntervalMinutes: number;
     clearApiKey: boolean;
+  }>;
+  googleAdsWebhook?: Partial<{
+    enabled: boolean;
+    secretKey: string;
+    campaignFilter: string;
+    autoWhatsAppWelcome: boolean;
   }>;
   bookingScheduler?: Partial<{
     enabled: boolean;
@@ -307,7 +330,11 @@ export async function updateLeadConnectorsApi(payload: {
 }
 
 export async function simulateConnectorWebhookApi(payload: {
-  channel: 'meta_lead_ads' | 'justdial_feed' | 'tradeindia_feed';
+  channel:
+    | 'meta_lead_ads'
+    | 'justdial_feed'
+    | 'tradeindia_feed'
+    | 'google_ads_webhook';
   name?: string;
   phone?: string;
   city?: string;
@@ -321,6 +348,23 @@ export async function simulateConnectorWebhookApi(payload: {
   const { data } = await apiClient.post(
     '/marketplace-sync/connectors/simulate',
     payload,
+  );
+  return data;
+}
+
+export async function pullTradeIndiaNowApi(payload?: {
+  simulateIfNoKey?: boolean;
+  fromDate?: string;
+  toDate?: string;
+}): Promise<{
+  createdCount: number;
+  deduplicatedCount: number;
+  whatsAppDispatchedCount: number;
+  summaryText: string;
+}> {
+  const { data } = await apiClient.post(
+    '/marketplace-sync/tradeindia/pull',
+    payload || { simulateIfNoKey: true },
   );
   return data;
 }

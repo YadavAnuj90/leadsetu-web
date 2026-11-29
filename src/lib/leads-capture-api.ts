@@ -68,3 +68,16 @@ export async function sendTestWebhookApi(
   );
   return data;
 }
+
+export async function issueChromeExtensionTokenApi(): Promise<{
+  token: string;
+  expiresInDays: number;
+  email: string;
+}> {
+  const { data } = await apiClient.post<{
+    token: string;
+    expiresInDays: number;
+    email: string;
+  }>('/leads/extension-token');
+  return data;
+}

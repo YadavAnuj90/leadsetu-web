@@ -846,7 +846,9 @@ export interface Conversation {
   company: string;
   phone: string;
   city: string;
-  channel: 'whatsapp' | 'indiamart' | 'email';
+  channel: 'whatsapp' | 'instagram' | 'indiamart' | 'email';
+  externalSenderId?: string;
+  igUsername?: string;
   status: 'open' | 'resolved';
   aiScore: number;
   estimatedValue: number;

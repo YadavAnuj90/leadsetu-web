@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { apiClient, getErrorMessage } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
@@ -28,8 +28,14 @@ export function useInbox(initialThreadId?: string | null) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(initialThreadId || null);
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'resolved'>('all');
+  const [channelFilter, setChannelFilter] = useState<
+    'all' | 'whatsapp' | 'instagram' | 'indiamart'
+  >('all');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const hasLoadedOnceRef = useRef(false);
+  const fetchSeqRef = useRef(0);
   const [isSending, setIsSending] = useState(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,30 +47,48 @@ export function useInbox(initialThreadId?: string | null) {
   const [isLiveConnected, setIsLiveConnected] = useState(false);
   const accessToken = useAuthStore((s) => s.accessToken);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const fetchConversations = useCallback(
     async (silent = false) => {
-      if (!silent) {
+      const seq = ++fetchSeqRef.current;
+      const showInitialLoader = !silent && !hasLoadedOnceRef.current;
+      if (showInitialLoader) {
         setIsLoading(true);
         setError(null);
       }
       try {
         const { data } = await apiClient.get<{ data: Conversation[] }>('/inbox', {
-          params: { status: statusFilter, search },
+          params: {
+            status: statusFilter,
+            channel: channelFilter,
+            search: debouncedSearch,
+          },
         });
+        if (seq !== fetchSeqRef.current) return;
         const list = data.data || [];
+        hasLoadedOnceRef.current = true;
         setConversations(list);
         if (initialThreadId && list.some((c) => c.id === initialThreadId)) {
           setActiveId(initialThreadId);
-        } else if (list.length > 0 && !activeId) {
-          setActiveId(list[0].id);
+        } else if (list.length > 0) {
+          setActiveId((prev) => prev || list[0].id);
         }
       } catch (err) {
-        if (!silent) setError(getErrorMessage(err));
+        if (seq !== fetchSeqRef.current) return;
+        if (showInitialLoader) setError(getErrorMessage(err));
       } finally {
-        if (!silent) setIsLoading(false);
+        if (seq === fetchSeqRef.current && showInitialLoader) {
+          setIsLoading(false);
+        }
       }
     },
-    [statusFilter, search, activeId, initialThreadId],
+    [statusFilter, channelFilter, debouncedSearch, initialThreadId],
   );
 
   useEffect(() => {
@@ -323,6 +347,8 @@ export function useInbox(initialThreadId?: string | null) {
     setActiveId: selectConversation,
     statusFilter,
     setStatusFilter,
+    channelFilter,
+    setChannelFilter,
     search,
     setSearch,
     isLoading,
