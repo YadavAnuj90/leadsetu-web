@@ -114,7 +114,7 @@ const COLOR_PRESETS: {
   {
     id: 'static-blue',
     name: 'Royal Sapphire',
-    desc: 'Crisp classic Leadsetu Blue',
+    desc: 'Crisp classic DialMint Blue',
     swatch: '#3978EA',
   },
   {

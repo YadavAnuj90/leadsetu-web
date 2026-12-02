@@ -189,7 +189,7 @@ const NAV_ITEMS: Array<{
     id: 'whatsapp',
     group: 'Infrastructure & Trust',
     label: 'WhatsApp Provider',
-    subtitle: 'Central Meta Tech Provider App (1-Click Embedded Signup) & Leadsetu Managed Gateway',
+    subtitle: 'Central Meta Tech Provider App (1-Click Embedded Signup) & DialMint Managed Gateway',
     icon: MessageSquare,
   },
   {
@@ -412,7 +412,7 @@ export default function SuperAdminDashboardPage() {
     useAuthUxStore.getState().requestLogoutConfirm({
       userName: user?.name,
       email: user?.email,
-      scopeLabel: 'Leadsetu HQ Super Admin',
+      scopeLabel: 'DialMint HQ Super Admin',
       onConfirm: async () => {
         await logoutApi();
         clearAuth();
@@ -429,13 +429,13 @@ export default function SuperAdminDashboardPage() {
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
             <img
               src="/logo.png"
-              alt="Leadsetu HQ"
+              alt="DialMint HQ"
               className="h-9 w-9 rounded-xl border border-cyan-500/30 object-cover"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-black tracking-tight text-slate-900 dark:text-white">
-                  Leadsetu HQ
+                  DialMint HQ
                 </span>
                 <span className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
                   Root
@@ -814,7 +814,7 @@ export default function SuperAdminDashboardPage() {
             <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200/80 bg-white/70 p-10 dark:border-slate-800 dark:bg-[#0D1628]/70">
               <Loader2 className="h-8 w-8 animate-spin text-[#0057FF] dark:text-cyan-400" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                Synchronizing Leadsetu Platform Telemetry...
+                Synchronizing DialMint Platform Telemetry...
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Loading tenants, policy kill-switches, GST billing ledger & audit trail

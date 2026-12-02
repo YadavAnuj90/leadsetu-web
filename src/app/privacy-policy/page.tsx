@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Leadsetu CRM',
+  title: 'Privacy Policy | DialMint CRM',
   description:
-    'Privacy Policy and DPDP Act 2023 data processing practices for Leadsetu Technologies (Anujali Technologies Pvt. Ltd.).',
+    'Privacy Policy and DPDP Act 2023 data processing practices for DialMint Technologies (Anujali Technologies Pvt. Ltd.).',
 };
 
 export default function PrivacyPolicyPage() {
@@ -13,14 +13,14 @@ export default function PrivacyPolicyPage() {
       activeHref="/privacy-policy"
       badge="Legal & Privacy"
       title="Privacy Policy"
-      subtitle="How Leadsetu Technologies (Anujali Technologies Pvt. Ltd.) collects, processes, protects, and retains business and customer data under India's Digital Personal Data Protection (DPDP) Act, 2023."
+      subtitle="How DialMint Technologies (Anujali Technologies Pvt. Ltd.) collects, processes, protects, and retains business and customer data under India's Digital Personal Data Protection (DPDP) Act, 2023."
       sections={[
         {
           id: 'scope',
           title: 'Scope & Data Fiduciary Role',
           body: [
-            'This Privacy Policy applies to all users, tenant workspaces, websites, APIs, and integrated messaging workflows operated under Leadsetu CRM ("Platform") by Anujali Technologies Pvt. Ltd., Noida, Uttar Pradesh, India.',
-            'For CRM leads, contacts, invoices, and WhatsApp conversations uploaded or captured into a customer workspace, the subscribing business acts as the Data Fiduciary and Leadsetu acts strictly as a Data Processor following customer instructions.',
+            'This Privacy Policy applies to all users, tenant workspaces, websites, APIs, and integrated messaging workflows operated under DialMint CRM ("Platform") by Anujali Technologies Pvt. Ltd., Noida, Uttar Pradesh, India.',
+            'For CRM leads, contacts, invoices, and WhatsApp conversations uploaded or captured into a customer workspace, the subscribing business acts as the Data Fiduciary and DialMint acts strictly as a Data Processor following customer instructions.',
           ],
         },
         {
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
           id: 'usage',
           title: 'How We Use Information',
           body: [
-            'Leadsetu never sells, rents, or shares your CRM contacts or buyer phone numbers with third-party data brokers or competing advertisers.',
+            'DialMint never sells, rents, or shares your CRM contacts or buyer phone numbers with third-party data brokers or competing advertisers.',
           ],
           bullets: [
             'Delivering opted-in WhatsApp Cloud notifications, interactive bot flows, and appointment confirmations.',
@@ -56,7 +56,7 @@ export default function PrivacyPolicyPage() {
             'Workspace owners may export CRM records, request permanent workspace/data deletion, or contact our Grievance Officer regarding DPDP Act 2023 access/correction requests.',
           ],
           bullets: [
-            'Grievance Officer Email: hello@leadsetu.in (Response SLA: within 48 business hours).',
+            'Grievance Officer Email: hello@dialmint.in (Response SLA: within 48 business hours).',
             'Data Retention: Active workspace records persist while the subscription is active and are purged/anonymized within 30 days of verified deletion request unless statutory tax retention applies.',
           ],
         },

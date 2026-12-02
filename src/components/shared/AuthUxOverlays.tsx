@@ -97,7 +97,7 @@ export default function AuthUxOverlays() {
                       id="logout-confirm-title"
                       className="text-base font-extrabold text-slate-900 dark:text-white"
                     >
-                      Logout of Leadsetu?
+                      Logout of DialMint?
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Confirm whether you want to end this session.
@@ -194,7 +194,7 @@ export default function AuthUxOverlays() {
                 </div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white truncate mt-0.5">
                   {welcome.isNewWorkspace
-                    ? `Welcome to Leadsetu, ${firstName}!`
+                    ? `Welcome to DialMint, ${firstName}!`
                     : `Welcome back, ${firstName}!`}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 inline-flex items-center gap-1 max-w-full">
@@ -202,7 +202,7 @@ export default function AuthUxOverlays() {
                   <span className="truncate">
                     {welcome.companyName
                       ? `${welcome.companyName}${welcome.roleLabel ? ` · ${welcome.roleLabel}` : ''}`
-                      : welcome.roleLabel || 'Entering your Leadsetu workspace'}
+                      : welcome.roleLabel || 'Entering your DialMint workspace'}
                   </span>
                 </p>
               </div>

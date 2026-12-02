@@ -150,7 +150,7 @@ export default function HowItWorks() {
           {/* Old Way */}
           <div className="rounded-3xl p-7 border border-rose-200/70 dark:border-rose-900/50 bg-white/90 dark:bg-[#0F172A]">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 mb-4">
-              <XCircle className="w-4 h-4" /> Without Leadsetu (The Old Way)
+              <XCircle className="w-4 h-4" /> Without DialMint (The Old Way)
             </div>
             <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
               <li className="flex items-start gap-2.5">
@@ -168,7 +168,7 @@ export default function HowItWorks() {
             </ul>
           </div>
 
-          {/* Leadsetu Way */}
+          {/* DialMint Way */}
           <div
             className="rounded-3xl p-7 border border-brand-blue/30 text-white shadow-xl"
             style={{ background: 'linear-gradient(135deg, #17243A 0%, #1E3358 100%)' }}
@@ -177,7 +177,7 @@ export default function HowItWorks() {
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-4"
               style={{ background: 'rgba(52, 211, 153, 0.15)', color: '#34D399' }}
             >
-              <CheckCircle2 className="w-4 h-4" /> With Leadsetu AI CRM
+              <CheckCircle2 className="w-4 h-4" /> With DialMint AI CRM
             </div>
             <ul className="space-y-3 text-sm text-slate-200">
               <li className="flex items-start gap-2.5">

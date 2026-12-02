@@ -116,7 +116,7 @@ export default function LoginPage() {
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-[#0057FF]/20 text-slate-900 dark:text-sky-300 shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#0057FF] dark:text-sky-400" />
-                <span>LeadSetu OS · Live Revenue &amp; Support Sync</span>
+                <span>DialMint OS · Live Revenue &amp; Support Sync</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl font-black tracking-[-0.03em] leading-[1.06] text-[#0057FF] dark:text-white">
@@ -154,7 +154,7 @@ export default function LoginPage() {
                   <span className="text-[9px] font-black text-slate-900 dark:text-white">4.9 ★</span>
                 </div>
                 <p className="text-xs italic text-slate-700 dark:text-slate-300 leading-relaxed">
-                  &ldquo;Leadsetu cut our WhatsApp lead response time from 4 hours to 20 seconds and
+                  &ldquo;DialMint cut our WhatsApp lead response time from 4 hours to 20 seconds and
                   boosted conversions by 42%.&rdquo; —{' '}
                   <strong className="not-italic text-slate-950 dark:text-white">
                     Director of Sales · Industrial Electricals Manufacturing
@@ -168,10 +168,10 @@ export default function LoginPage() {
               <div className="w-full max-w-md mx-auto lg:ml-auto rounded-[32px] bg-white/85 dark:bg-[#0F172A]/95 backdrop-blur-2xl border border-white dark:border-slate-800 shadow-[0_28px_80px_-20px_rgba(15,23,42,0.18)] p-7 sm:p-10">
                 <div className="mb-7 text-center sm:text-left">
                   <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-                    Sign in to Leadsetu
+                    Sign in to DialMint
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-                    New to Leadsetu CRM?{' '}
+                    New to DialMint CRM?{' '}
                     <Link
                       href="/signup"
                       className="font-bold text-[#0057FF] dark:text-sky-400 hover:underline"

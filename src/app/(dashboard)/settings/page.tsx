@@ -326,7 +326,7 @@ export default function SettingsPage() {
   };
 
   const copyAccountId = () => {
-    const code = tenant?.accountId || tenant?.id?.slice(-6) || 'LEADSETU';
+    const code = tenant?.accountId || tenant?.id?.slice(-6) || 'DIALMINT';
     navigator.clipboard.writeText(code);
     setCopiedId(true);
     setTimeout(() => setCopiedId(false), 1600);
@@ -441,7 +441,7 @@ export default function SettingsPage() {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white truncate">
-                  {companyDisplay || 'Leadsetu Workspace'}
+                  {companyDisplay || 'DialMint Workspace'}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-extrabold text-emerald-200 capitalize">
                   {tenant?.plan || 'Growth'} Plan ·{' '}
@@ -1629,8 +1629,8 @@ export default function SettingsPage() {
                 Active Plan &amp; Attached Subscription Invoices (PDF)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Each Leadsetu plan subscribed by your organization is attached as
-                a GST Tax Invoice PDF with Leadsetu&apos;s New Delhi address &amp;
+                Each DialMint plan subscribed by your organization is attached as
+                a GST Tax Invoice PDF with DialMint&apos;s New Delhi address &amp;
                 appreciation note.
               </p>
             </div>

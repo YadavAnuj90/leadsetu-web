@@ -35,7 +35,7 @@ export default function SuperAdminLayout({
             <Shield className="h-6 w-6 animate-pulse text-cyan-400" />
           </div>
           <p className="text-sm font-medium text-slate-300">
-            Verifying Leadsetu HQ Authority Vault...
+            Verifying DialMint HQ Authority Vault...
           </p>
         </div>
       </div>

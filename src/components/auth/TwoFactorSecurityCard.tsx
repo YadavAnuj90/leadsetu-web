@@ -127,7 +127,7 @@ export function TwoFactorSecurityCard() {
   const handleDownloadBackupCodes = () => {
     if (!backupCodes) return;
     const content = [
-      'Leadsetu CRM — 2FA Backup Recovery Codes',
+      'DialMint CRM — 2FA Backup Recovery Codes',
       `Generated: ${new Date().toISOString()}`,
       'Each code can be used once if you lose access to your Authenticator App:',
       '',

@@ -192,7 +192,7 @@ export default function HqSupportPage() {
           Workspace Admin Access Required
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Only Company Owners and Workspace Admins can raise platform tickets directly to Leadsetu Super Admin.
+          Only Company Owners and Workspace Admins can raise platform tickets directly to DialMint Super Admin.
         </p>
         <button
           type="button"
@@ -222,7 +222,7 @@ export default function HqSupportPage() {
       setDescription('');
       setCategory('ui_glitch');
       setPriority('high');
-      setToast(`Submitted ${created.ticketNumber} directly to Leadsetu Super Admin HQ.`);
+      setToast(`Submitted ${created.ticketNumber} directly to DialMint Super Admin HQ.`);
       setTimeout(() => setToast(null), 4000);
       await loadTickets();
       setActiveTicket(created);
@@ -258,7 +258,7 @@ export default function HqSupportPage() {
       const updated = await reopenPlatformTicketApi(activeTicket.id);
       setActiveTicket(updated);
       await loadTickets();
-      setToast(`Reopened ${updated.ticketNumber} and notified Leadsetu HQ.`);
+      setToast(`Reopened ${updated.ticketNumber} and notified DialMint HQ.`);
       setTimeout(() => setToast(null), 3500);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -274,10 +274,10 @@ export default function HqSupportPage() {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              <Sparkles className="w-3.5 h-3.5" /> Direct Escalation to Leadsetu Super Admin
+              <Sparkles className="w-3.5 h-3.5" /> Direct Escalation to DialMint Super Admin
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-              Leadsetu HQ Platform Support Desk
+              DialMint HQ Platform Support Desk
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Spotted a UI glitch, WhatsApp Cloud hook error, IndiaMART sync snag, or GST billing question? Raise a ticket below — your workspace details attach silently behind the scenes, and you&apos;ll get a live bell notification the instant HQ resolves it.
@@ -384,7 +384,7 @@ export default function HqSupportPage() {
               No Platform Support Tickets Yet
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              Need help with any bug, glitch, WhatsApp API setup, or plan feature? Click &ldquo;Raise Platform Issue&rdquo; to contact Leadsetu Super Admin directly.
+              Need help with any bug, glitch, WhatsApp API setup, or plan feature? Click &ldquo;Raise Platform Issue&rdquo; to contact DialMint Super Admin directly.
             </p>
           </div>
         ) : (
@@ -543,7 +543,7 @@ export default function HqSupportPage() {
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Share exact steps, error toast message, or what help you need from Leadsetu HQ..."
+                  placeholder="Share exact steps, error toast message, or what help you need from DialMint HQ..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-brand-navy dark:text-white"
                 />
               </div>
@@ -655,7 +655,7 @@ export default function HqSupportPage() {
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <span className="font-extrabold text-brand-navy dark:text-white">
-                            {isHq ? '★ Leadsetu HQ · ' : ''}
+                            {isHq ? '★ DialMint HQ · ' : ''}
                             {c.authorName}
                           </span>
                           <span className="text-[10px] text-slate-400">
@@ -682,7 +682,7 @@ export default function HqSupportPage() {
                   rows={2}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Write a follow-up note or confirmation to Leadsetu Super Admin..."
+                  placeholder="Write a follow-up note or confirmation to DialMint Super Admin..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-brand-navy dark:text-white"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">

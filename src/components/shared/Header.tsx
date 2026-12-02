@@ -579,7 +579,7 @@ export default function Header({
                   router.push('/support-hq');
                 }}
                 className="h-9 inline-flex items-center gap-1.5 px-2 lg:pl-2 lg:pr-3 rounded-xl text-xs font-semibold border border-indigo-300/65 dark:border-indigo-500/35 bg-indigo-50/90 dark:bg-indigo-950/55 text-indigo-700 dark:text-indigo-200 hover:bg-indigo-600 hover:border-indigo-500 hover:text-white transition-all shadow-xs"
-                title="Raise Platform Issue or Glitch Directly to Leadsetu Super Admin"
+                title="Raise Platform Issue or Glitch Directly to DialMint Super Admin"
               >
                 <img
                   src="/hq-support-icon.png"
@@ -601,7 +601,7 @@ export default function Header({
                     setAiCopilotOpen(true);
                   }}
                   className="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border border-brand-blue/35 dark:border-sky-400/30 bg-gradient-to-r from-brand-blue/12 via-indigo-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/15 text-brand-blue dark:text-sky-300 hover:from-brand-blue hover:to-indigo-600 hover:border-transparent hover:text-white transition-all shadow-xs"
-                  title="Ask Leadsetu AI Copilot (Tenant-Scoped RAG)"
+                  title="Ask DialMint AI Copilot (Tenant-Scoped RAG)"
                 >
                   <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="hidden lg:inline whitespace-nowrap">
@@ -933,7 +933,7 @@ export default function Header({
               {filteredQuickActions.length === 0 && searchResults.length === 0 && (
                 <div className="p-10 text-center text-xs text-slate-400">
                   {isSearching
-                    ? 'Searching across all Leadsetu CRM collections...'
+                    ? 'Searching across all DialMint CRM collections...'
                     : `No matching actions or records found for "${searchQuery}".`}
                 </div>
               )}

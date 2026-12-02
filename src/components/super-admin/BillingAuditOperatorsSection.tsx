@@ -1857,7 +1857,7 @@ export function OperatorsView({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [territory, setTerritory] = useState('Leadsetu HQ Authority');
+  const [territory, setTerritory] = useState('DialMint HQ Authority');
   const [revokeTarget, setRevokeTarget] = useState<{ id: string; email: string } | null>(null);
   const [revokePassword, setRevokePassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1937,7 +1937,7 @@ export function OperatorsView({
       <div className="lg:col-span-7 rounded-2xl p-5 bg-white dark:bg-[#0D1628] border border-slate-200/85 dark:border-slate-800 shadow-sm space-y-4">
         <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0057FF]" />
-          Authorized Leadsetu HQ Super Admin Operators
+          Authorized DialMint HQ Super Admin Operators
         </h3>
 
         {revokeTarget && (
@@ -2061,7 +2061,7 @@ export function OperatorsView({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="HQ Work Email (e.g., security@leadsetu.in)"
+            placeholder="HQ Work Email (e.g., security@dialmint.in)"
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
           />
           <input

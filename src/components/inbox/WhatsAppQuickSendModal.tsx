@@ -292,7 +292,7 @@ export default function WhatsAppQuickSendModal() {
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
                       <ShieldCheck className="w-3 h-3" />{' '}
                       {waCloudConfig?.connectionMode === 'leadsetu_managed'
-                        ? 'Leadsetu Gateway Live'
+                        ? 'DialMint Gateway Live'
                         : 'WhatsApp Business Live'}
                     </span>
                   )}

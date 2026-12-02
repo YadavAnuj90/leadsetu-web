@@ -493,7 +493,7 @@ export default function OnboardingFunnelSection({
                   onClick={() =>
                     copyText(
                       'welcome',
-                      `Welcome to Leadsetu AI CRM!\nWorkspace: ${provisionReceipt.companyName} (#${provisionReceipt.accountId})\nLogin Email: ${provisionReceipt.owner.email}\nTemp Password: ${provisionReceipt.owner.tempPassword}\n\nNext steps:\n${provisionReceipt.onboardingChecklist.join('\n')}`,
+                      `Welcome to DialMint AI CRM!\nWorkspace: ${provisionReceipt.companyName} (#${provisionReceipt.accountId})\nLogin Email: ${provisionReceipt.owner.email}\nTemp Password: ${provisionReceipt.owner.tempPassword}\n\nNext steps:\n${provisionReceipt.onboardingChecklist.join('\n')}`,
                     )
                   }
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold"
@@ -700,7 +700,7 @@ export default function OnboardingFunnelSection({
                         onClick={() =>
                           copyText(
                             `chk-${row.tenantId}`,
-                            `Hi ${row.ownerName}, quick check-in from Leadsetu HQ for ${row.companyName} (#${row.accountId}). Your workspace setup is ${row.onboardingScore}% complete — let's activate WhatsApp Cloud & IndiaMART Sync together!`,
+                            `Hi ${row.ownerName}, quick check-in from DialMint HQ for ${row.companyName} (#${row.accountId}). Your workspace setup is ${row.onboardingScore}% complete — let's activate WhatsApp Cloud & IndiaMART Sync together!`,
                           )
                         }
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-[#0057FF]"

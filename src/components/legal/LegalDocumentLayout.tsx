@@ -123,7 +123,7 @@ export default function LegalDocumentLayout({
                   <Building2 className="w-3.5 h-3.5 text-brand-blue shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold text-brand-navy dark:text-white">
-                      Leadsetu Technologies
+                      DialMint Technologies
                     </div>
                     <div>Anujali Technologies Pvt. Ltd.</div>
                     <div>Sector 62, Noida, UP – 201309, India</div>
@@ -132,10 +132,10 @@ export default function LegalDocumentLayout({
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-brand-blue shrink-0" />
                   <a
-                    href="mailto:hello@leadsetu.in"
+                    href="mailto:hello@dialmint.in"
                     className="font-bold text-brand-blue dark:text-sky-400 hover:underline"
                   >
-                    hello@leadsetu.in
+                    hello@dialmint.in
                   </a>
                 </div>
                 <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">

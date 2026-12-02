@@ -478,10 +478,10 @@ export default function TeamSettingsPage() {
     account?.companyName?.trim() ||
     tenant?.companyName?.trim() ||
     user?.name ||
-    'Leadsetu CRM';
+    'DialMint CRM';
 
   const credentialsText = credentials
-    ? `You're invited to ${inviteOrgLabel} on Leadsetu CRM (${credentials.name})\n` +
+    ? `You're invited to ${inviteOrgLabel} on DialMint CRM (${credentials.name})\n` +
       `Workspace Account ID: ${credentials.accountId}\n` +
       `Your User ID: ${credentials.userCode}\n` +
       `Login Email: ${credentials.loginEmail}\n` +
@@ -587,7 +587,7 @@ export default function TeamSettingsPage() {
             <div className="font-bold text-white">
               {account?.companyName?.trim() ||
                 tenant?.companyName?.trim() ||
-                'Leadsetu Workspace'}
+                'DialMint Workspace'}
             </div>
             <div className="capitalize">
               {account?.plan} plan · {account?.status} · {account?.city}
@@ -1593,7 +1593,7 @@ export default function TeamSettingsPage() {
               <div className="flex flex-wrap gap-2 pt-2">
                 {credentials.inviteUrl && (
                   <a
-                    href={`mailto:${encodeURIComponent(credentials.loginEmail)}?subject=${encodeURIComponent(credentials.emailSubject || `Your Leadsetu CRM Invite (${credentials.accountId})`)}&body=${encodeURIComponent(credentials.emailPreview || credentialsText)}`}
+                    href={`mailto:${encodeURIComponent(credentials.loginEmail)}?subject=${encodeURIComponent(credentials.emailSubject || `Your DialMint CRM Invite (${credentials.accountId})`)}&body=${encodeURIComponent(credentials.emailPreview || credentialsText)}`}
                     className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-blue hover:bg-blue-700 text-xs font-bold text-white"
                   >
                     <Mail className="w-4 h-4" /> Send via Email App

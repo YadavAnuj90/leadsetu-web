@@ -172,7 +172,7 @@ export function useAuth() {
     useAuthUxStore.getState().requestLogoutConfirm({
       userName: user?.name,
       email: user?.email,
-      scopeLabel: tenant?.companyName || tenant?.name || 'Leadsetu CRM',
+      scopeLabel: tenant?.companyName || tenant?.name || 'DialMint CRM',
       onConfirm: logout,
     });
   }, [user?.name, user?.email, tenant?.companyName, tenant?.name, logout]);

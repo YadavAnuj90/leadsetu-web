@@ -106,7 +106,7 @@ export default function AnalyticsPage() {
     if (!data) return;
     const s = data.summary;
     const lines: string[] = [
-      'Leadsetu CRM Executive Analytics Report',
+      'DialMint CRM Executive Analytics Report',
       `Range,${range.toUpperCase()}`,
       `Generated At,${new Date().toISOString()}`,
       '',
@@ -141,7 +141,7 @@ export default function AnalyticsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Leadsetu-Executive-Analytics-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `DialMint-Executive-Analytics-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'Service Level Agreement (SLA) | Leadsetu CRM',
+  title: 'Service Level Agreement (SLA) | DialMint CRM',
   description:
-    'Platform availability commitments, scheduled maintenance windows, and priority workspace support SLAs for Leadsetu CRM.',
+    'Platform availability commitments, scheduled maintenance windows, and priority workspace support SLAs for DialMint CRM.',
 };
 
 export default function SlaPolicyPage() {
@@ -13,13 +13,13 @@ export default function SlaPolicyPage() {
       activeHref="/sla"
       badge="Reliability & Support"
       title="Service Level Agreement (SLA)"
-      subtitle="Our operational uptime standards, real-time webhook health monitoring, and HQ escalation commitments for paying Leadsetu workspaces."
+      subtitle="Our operational uptime standards, real-time webhook health monitoring, and HQ escalation commitments for paying DialMint workspaces."
       sections={[
         {
           id: 'uptime-target',
           title: '99.9% Monthly Availability Target',
           body: [
-            'Leadsetu targets 99.9% monthly uptime across core REST APIs, real-time Inbox WebSockets, public booking pages (/book/[slug]), and public instant forms (/f/[slug]), continuously monitored via /v1/health database & memory probes.',
+            'DialMint targets 99.9% monthly uptime across core REST APIs, real-time Inbox WebSockets, public booking pages (/book/[slug]), and public instant forms (/f/[slug]), continuously monitored via /v1/health database & memory probes.',
           ],
         },
         {

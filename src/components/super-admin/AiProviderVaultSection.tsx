@@ -223,7 +223,7 @@ export default function AiProviderVaultSection() {
               OpenAI Whisper STT &amp; AI Provider Vault
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
-              Manage OpenAI Whisper STT, Gemini, and Claude API keys centrally from Leadsetu HQ. Updated keys are encrypted in MongoDB and hot-injected into <code className="font-mono">leadsetu-ai</code> per request.
+              Manage OpenAI Whisper STT, Gemini, and Claude API keys centrally from DialMint HQ. Updated keys are encrypted in MongoDB and hot-injected into <code className="font-mono">leadsetu-ai</code> per request.
             </p>
           </div>
 

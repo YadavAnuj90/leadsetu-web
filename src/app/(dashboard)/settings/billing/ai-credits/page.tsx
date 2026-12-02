@@ -227,7 +227,7 @@ export default function AiCreditsBillingPage() {
       const refreshedUsage = await fetchBillingUsageApi();
       setUsage(refreshedUsage);
       setToast(
-        `Submitted ${pack.name} top-up request to Leadsetu Super Admin HQ.`,
+        `Submitted ${pack.name} top-up request to DialMint Super Admin HQ.`,
       );
       setTimeout(() => setToast(null), 4500);
     } catch (err) {

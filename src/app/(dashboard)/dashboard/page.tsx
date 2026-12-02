@@ -217,7 +217,7 @@ export default function DashboardPage() {
             <p className="text-slate-200 text-xs sm:text-sm">
               Workspace:{' '}
               <strong className="text-white">
-                {tenant?.companyName?.trim() || 'Leadsetu CRM'}
+                {tenant?.companyName?.trim() || 'DialMint CRM'}
               </strong>{' '}
               {tenant?.city ? `(${tenant.city})` : ''}
               {isAdmin && (
@@ -652,7 +652,7 @@ export default function DashboardPage() {
 
             {isLoading ? (
               <div className="p-10 text-center text-xs text-slate-400">
-                Loading live leads from Leadsetu Cloud...
+                Loading live leads from DialMint Cloud...
               </div>
             ) : leads.length === 0 ? (
               <div className="p-10 text-center space-y-3">

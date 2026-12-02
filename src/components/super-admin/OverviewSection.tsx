@@ -130,7 +130,7 @@ export default function OverviewSection({
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Leadsetu Multi-Tenant Revenue, Infrastructure &amp; Governance Pulse
+              DialMint Multi-Tenant Revenue, Infrastructure &amp; Governance Pulse
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Governing <strong className="text-white">{kpis.totalTenants}</strong> workspaces and{' '}

@@ -95,7 +95,7 @@ export default function SuperAdminLoginPage() {
       }
       if (res.user.role !== 'super_admin') {
         setError(
-          'Access denied: This account does not carry Leadsetu HQ Super Admin clearance. Use /login for organization workspaces.'
+          'Access denied: This account does not carry DialMint HQ Super Admin clearance. Use /login for organization workspaces.'
         );
         setSubmitting(false);
         return;
@@ -107,7 +107,7 @@ export default function SuperAdminLoginPage() {
       });
       useAuthUxStore.getState().triggerWelcomeAnimation({
         userName: res.user.name,
-        companyName: 'Leadsetu HQ',
+        companyName: 'DialMint HQ',
         roleLabel: 'Super Admin',
       });
       router.replace('/super-admin');
@@ -143,7 +143,7 @@ export default function SuperAdminLoginPage() {
         });
         useAuthUxStore.getState().triggerWelcomeAnimation({
           userName: res.user.name,
-          companyName: 'Leadsetu HQ',
+          companyName: 'DialMint HQ',
           roleLabel: 'Super Admin',
           isNewWorkspace: true,
         });
@@ -193,7 +193,7 @@ export default function SuperAdminLoginPage() {
           className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur transition hover:border-cyan-500/40 hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Leadsetu
+          Back to DialMint
         </Link>
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-medium text-cyan-300">
@@ -212,12 +212,12 @@ export default function SuperAdminLoginPage() {
               <div className="flex items-center gap-3">
                 <img
                   src="/logo.png"
-                  alt="Leadsetu Logo"
+                  alt="DialMint Logo"
                   className="h-10 w-10 rounded-xl border border-cyan-500/30 object-cover shadow-lg shadow-cyan-500/10"
                 />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400">
-                    Leadsetu Platform HQ
+                    DialMint Platform HQ
                   </p>
                   <h1 className="text-lg font-bold text-white">
                     Super Admin Command Vault
@@ -236,7 +236,7 @@ export default function SuperAdminLoginPage() {
                   {
                     icon: Shield,
                     title: 'Live Database Authority Check',
-                    desc: 'Every HQ API call verifies live super_admin status directly against Leadsetu Authority Store.',
+                    desc: 'Every HQ API call verifies live super_admin status directly against DialMint Authority Store.',
                   },
                   {
                     icon: KeyRound,
@@ -414,7 +414,7 @@ export default function SuperAdminLoginPage() {
                     required
                     value={founderEmail}
                     onChange={(e) => setFounderEmail(e.target.value)}
-                    placeholder="founder@leadsetu.in"
+                    placeholder="founder@dialmint.in"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                   />
                 </div>

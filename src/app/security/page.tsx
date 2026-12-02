@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'Security & Encryption | Leadsetu CRM',
+  title: 'Security & Encryption | DialMint CRM',
   description:
-    'Enterprise security architecture, AES-256-GCM credential encryption, RBAC, phone masking, and immutable audit trails in Leadsetu.',
+    'Enterprise security architecture, AES-256-GCM credential encryption, RBAC, phone masking, and immutable audit trails in DialMint.',
 };
 
 export default function SecurityPolicyPage() {

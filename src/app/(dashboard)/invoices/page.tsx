@@ -653,7 +653,7 @@ export default function InvoicesPage() {
 
   const buildOverdueReminderText = (inv: Invoice): string => {
     const recipient = inv.contactPerson || inv.clientName;
-    const sender = tenant?.companyName?.trim() || 'Leadsetu Technologies';
+    const sender = tenant?.companyName?.trim() || 'DialMint Technologies';
     const docLabel =
       inv.docType === 'proforma_quote' ? 'Proforma Quote' : 'GST Tax Invoice';
     const overdueDays = inv.daysOverdue ?? 0;
@@ -742,7 +742,7 @@ export default function InvoicesPage() {
       a.href = url;
       a.download =
         res.filename ||
-        `Leadsetu-GSTR1-Tally-${new Date().toISOString().slice(0, 10)}.csv`;
+        `DialMint-GSTR1-Tally-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -763,7 +763,7 @@ export default function InvoicesPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = res.filename || `Leadsetu-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`;
+      a.download = res.filename || `DialMint-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1195,7 +1195,7 @@ export default function InvoicesPage() {
           <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-7 h-7 animate-spin text-brand-blue" />
             <p className="text-xs font-semibold">
-              Loading GST Invoices &amp; Proforma Quotations from Leadsetu Cloud...
+              Loading GST Invoices &amp; Proforma Quotations from DialMint Cloud...
             </p>
           </div>
         ) : invoices.length === 0 ? (
@@ -2163,7 +2163,7 @@ export default function InvoicesPage() {
                       : segCopy.invoiceLegalSubLabel}
                   </div>
                   <h3 className="text-xl font-extrabold text-brand-navy mt-1">
-                    {tenant?.name || 'Leadsetu Technologies Pvt. Ltd.'}
+                    {tenant?.name || 'DialMint Technologies Pvt. Ltd.'}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Noida Electronic City, Sector 62, Noida, Uttar Pradesh – 201309

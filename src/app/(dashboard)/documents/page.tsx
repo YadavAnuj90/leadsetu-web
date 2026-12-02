@@ -293,7 +293,7 @@ export default function DocumentCenterPage() {
       setUploadOpen(false);
       resetUploadForm();
       await loadDocuments();
-      setToastMsg('Document saved securely to Leadsetu Document Center!');
+      setToastMsg('Document saved securely to DialMint Document Center!');
       setTimeout(() => setToastMsg(null), 3500);
     } catch (err) {
       setErrorMsg(getErrorMessage(err));
@@ -375,7 +375,7 @@ export default function DocumentCenterPage() {
     const refPart = doc.documentNumber ? `\n• Ref / ID: ${doc.documentNumber}` : '';
     const linkPart = doc.externalUrl ? `\n• Document Link: ${doc.externalUrl}` : '';
     const msg = encodeURIComponent(
-      `Namaste,\n\nSharing *${doc.title}* (${meta.shortLabel}) from *${tenant?.name || 'Leadsetu Technologies'}*.${refPart}\n• Doc Code: ${doc.docCode}${linkPart}\n\nPlease let us know if you need any further onboarding documents.`,
+      `Namaste,\n\nSharing *${doc.title}* (${meta.shortLabel}) from *${tenant?.name || 'DialMint Technologies'}*.${refPart}\n• Doc Code: ${doc.docCode}${linkPart}\n\nPlease let us know if you need any further onboarding documents.`,
     );
     window.open(`https://wa.me/?text=${msg}`, '_blank');
   };

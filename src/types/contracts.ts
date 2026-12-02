@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────
-//  LEADSETU SHARED CONTRACTS  (types/contracts.ts)
+//  DIALMINT SHARED CONTRACTS  (types/contracts.ts)
 // ─────────────────────────────────────────────────────
 
 export interface PaginatedResponse<T> {

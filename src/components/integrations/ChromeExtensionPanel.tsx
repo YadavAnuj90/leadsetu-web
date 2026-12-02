@@ -58,7 +58,7 @@ export default function ChromeExtensionPanel() {
           </div>
           <div>
             <h2 className="text-base font-extrabold text-brand-navy dark:text-white">
-              Leadsetu 1-Click CRM Clipper (Manifest V3 Chrome Side Panel)
+              DialMint 1-Click CRM Clipper (Manifest V3 Chrome Side Panel)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Auto-extract buyer name, +91 mobile, email, company &amp; inquiry context directly from LinkedIn, Gmail, WhatsApp Web, IndiaMART &amp; TradeIndia tabs.
@@ -175,10 +175,10 @@ export default function ChromeExtensionPanel() {
             Click <strong>Load unpacked</strong> and select the project&apos;s <span className="font-mono bg-white dark:bg-[#0D1628] px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/10">leadsetu-chrome-extension</span> folder.
           </li>
           <li>
-            Click the <strong>Leadsetu 1-Click CRM Clipper</strong> icon in Chrome toolbar to open the Side Panel, click <span className="font-mono">⚙</span>, and paste your API URL + 30-day token.
+            Click the <strong>DialMint 1-Click CRM Clipper</strong> icon in Chrome toolbar to open the Side Panel, click <span className="font-mono">⚙</span>, and paste your API URL + 30-day token.
           </li>
           <li>
-            Browse LinkedIn, Gmail, WhatsApp Web, IndiaMART, or TradeIndia and click <strong>1-Click Save to Leadsetu CRM</strong> (auto-checks existing CRM deals + creates optional follow-up tasks!).
+            Browse LinkedIn, Gmail, WhatsApp Web, IndiaMART, or TradeIndia and click <strong>1-Click Save to DialMint CRM</strong> (auto-checks existing CRM deals + creates optional follow-up tasks!).
           </li>
         </ol>
       </div>

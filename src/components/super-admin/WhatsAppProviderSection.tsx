@@ -56,7 +56,7 @@ export default function WhatsAppProviderSection() {
   const [webhookVerifyToken, setWebhookVerifyToken] = useState('');
   const [clearMetaAppSecret, setClearMetaAppSecret] = useState(false);
 
-  // Leadsetu Managed Shared Gateway fields (instant out-of-the-box sending)
+  // DialMint Managed Shared Gateway fields (instant out-of-the-box sending)
   const [managedSenderEnabled, setManagedSenderEnabled] = useState(false);
   const [managedPhoneNumberId, setManagedPhoneNumberId] = useState('');
   const [managedWabaId, setManagedWabaId] = useState('');
@@ -132,7 +132,7 @@ export default function WhatsAppProviderSection() {
       setBanner({
         type: 'success',
         message:
-          'Leadsetu platform WhatsApp provider configuration saved securely.',
+          'DialMint platform WhatsApp provider configuration saved securely.',
       });
     } catch (err) {
       setBanner({
@@ -182,7 +182,7 @@ export default function WhatsAppProviderSection() {
       <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1628] p-12 flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-7 h-7 animate-spin text-brand-blue" />
         <span className="text-xs font-bold text-slate-500">
-          Loading Leadsetu Central WhatsApp Provider...
+          Loading DialMint Central WhatsApp Provider...
         </span>
       </div>
     );
@@ -242,7 +242,7 @@ export default function WhatsAppProviderSection() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1628] p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Leadsetu Managed Gateway
+              DialMint Managed Gateway
             </span>
             <PhoneCall className="w-4 h-4 text-emerald-500" />
           </div>
@@ -262,7 +262,7 @@ export default function WhatsAppProviderSection() {
             </span>
           </div>
           <p className="text-[11px] text-slate-500 mt-2">
-            Optional shared Leadsetu WABA line so new workspaces can send official WhatsApp immediately.
+            Optional shared DialMint WABA line so new workspaces can send official WhatsApp immediately.
           </p>
         </div>
 
@@ -291,7 +291,7 @@ export default function WhatsAppProviderSection() {
             </button>
           </div>
           <p className="text-[11px] text-slate-500 mt-2">
-            Configure once in your Leadsetu Meta App Dashboard. Never shown to customers.
+            Configure once in your DialMint Meta App Dashboard. Never shown to customers.
           </p>
         </div>
       </div>
@@ -307,7 +307,7 @@ export default function WhatsAppProviderSection() {
               </div>
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  Leadsetu Meta Tech Provider App (1-Click Embedded Signup)
+                  DialMint Meta Tech Provider App (1-Click Embedded Signup)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Powers the guided Facebook popup inside customer workspaces (Settings &rarr; Integrations). Secrets stay encrypted with AES-256-GCM.
@@ -414,7 +414,7 @@ export default function WhatsAppProviderSection() {
           </div>
         </div>
 
-        {/* Card 2: Leadsetu Managed Shared Gateway */}
+        {/* Card 2: DialMint Managed Shared Gateway */}
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1628] p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
             <div className="flex items-center gap-3">
@@ -423,10 +423,10 @@ export default function WhatsAppProviderSection() {
               </div>
               <div>
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  Leadsetu Managed Shared Gateway (Optional Instant Mode)
+                  DialMint Managed Shared Gateway (Optional Instant Mode)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  When enabled, every workspace without its own connected number can send &amp; receive WhatsApp immediately via Leadsetu&apos;s verified WABA number.
+                  When enabled, every workspace without its own connected number can send &amp; receive WhatsApp immediately via DialMint&apos;s verified WABA number.
                 </p>
               </div>
             </div>

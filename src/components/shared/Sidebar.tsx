@@ -131,16 +131,19 @@ export default function Sidebar({
           onClick={() => isDrawer && onCloseMobile?.()}
           className="flex items-center gap-2.5 min-w-0 flex-1"
         >
-          <div className="w-9 h-9 rounded-xl overflow-hidden shadow-md ring-1 ring-white/20 flex-shrink-0 bg-white/10">
+          <div className="w-9 h-9 rounded-xl overflow-hidden shadow-md ring-1 ring-emerald-400/30 flex-shrink-0 bg-[#060b0f]">
             <img
               src={tenant?.logoUrl || '/logo.png'}
-              alt={tenant?.companyName?.trim() || 'Leadsetu Logo'}
+              alt={tenant?.companyName?.trim() || 'DialMint Logo'}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="truncate">
-            <div className="font-extrabold text-lg leading-tight text-white">
-              Lead<span style={{ color: '#68A0FF' }}>setu</span>
+            <div className="font-brand font-bold text-lg leading-tight tracking-[-0.03em] text-white">
+              Dial
+              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">
+                Mint
+              </span>
             </div>
             <div className="text-[11px] text-slate-400 truncate">
               {tenant?.companyName?.trim() || 'AI CRM Workspace'}
@@ -270,7 +273,7 @@ export default function Sidebar({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-extrabold text-white capitalize truncate">
-                  {user?.name || 'Leadsetu User'}
+                  {user?.name || 'DialMint User'}
                 </span>
                 <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/25 shrink-0">
                   {user?.role === 'owner'

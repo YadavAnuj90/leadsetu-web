@@ -461,15 +461,15 @@ const comparisonGroups: {
 const faqs = [
   {
     q: 'Do I need a credit card or UPI mandate to start the 14-day free trial?',
-    a: 'No. Create your Leadsetu workspace, connect your WhatsApp Business number, launch Instant Micro-Forms or Booking links, and test SetuAI + 18% GST invoicing for 14 days without entering any card or UPI details.',
+    a: 'No. Create your DialMint workspace, connect your WhatsApp Business number, launch Instant Micro-Forms or Booking links, and test SetuAI + 18% GST invoicing for 14 days without entering any card or UPI details.',
   },
   {
-    q: 'How does Leadsetu replace paying separately for a CRM and a WhatsApp BSP?',
-    a: 'Most Indian CRMs charge ₹800 to ₹2,500 per user every month and still require a separate ₹2,799–₹5,999/month WhatsApp API provider. Leadsetu bundles flat workspace seats (4, 12, or 50 reps), Official WhatsApp Cloud API, multi-step bot flows, AI Concierge, booking, and GST/Razorpay billing into one INR plan.',
+    q: 'How does DialMint replace paying separately for a CRM and a WhatsApp BSP?',
+    a: 'Most Indian CRMs charge ₹800 to ₹2,500 per user every month and still require a separate ₹2,799–₹5,999/month WhatsApp API provider. DialMint bundles flat workspace seats (4, 12, or 50 reps), Official WhatsApp Cloud API, multi-step bot flows, AI Concierge, booking, and GST/Razorpay billing into one INR plan.',
   },
   {
     q: 'How are Meta WhatsApp template fees and WhatsApp Calling billed?',
-    a: 'Your plan includes up to 1,000 / 10,000 / 1,00,000 monthly WhatsApp Cloud dispatches at zero Leadsetu software markup. Optional Meta Business WebRTC Calling runs on a transparent prepaid wallet (top up ₹500 or ₹2,000 anytime) billed at ₹0.45/min in 6-second pulses, while inbound customer calls are free.',
+    a: 'Your plan includes up to 1,000 / 10,000 / 1,00,000 monthly WhatsApp Cloud dispatches at zero DialMint software markup. Optional Meta Business WebRTC Calling runs on a transparent prepaid wallet (top up ₹500 or ₹2,000 anytime) billed at ₹0.45/min in 6-second pulses, while inbound customer calls are free.',
   },
   {
     q: 'Are GST Tax Invoices generated for my subscription for Input Tax Credit (ITC)?',
@@ -480,8 +480,8 @@ const faqs = [
     a: 'If you upgrade mid-cycle (for example, Starter → Growth), unused days from your active paid cycle are automatically credited against the upgrade before 18% GST. For busy festive or campaign weeks, you can buy instant SetuAI, WhatsApp, Calling Wallet, or Vault top-ups via Razorpay without changing tiers.',
   },
   {
-    q: 'Can Leadsetu automate UPI / Razorpay collections and Meta Ads conversion tracking?',
-    a: 'Yes. On Growth and Enterprise, invoices generate live Razorpay Pay links directly inside WhatsApp interactive CTA messages. Once your buyer pays via UPI, NEFT, or card, Leadsetu automatically marks the invoice Paid, removes Buyer Credit Hold, sends a WhatsApp receipt, and fires a verified Purchase event back to Meta CAPI.',
+    q: 'Can DialMint automate UPI / Razorpay collections and Meta Ads conversion tracking?',
+    a: 'Yes. On Growth and Enterprise, invoices generate live Razorpay Pay links directly inside WhatsApp interactive CTA messages. Once your buyer pays via UPI, NEFT, or card, DialMint automatically marks the invoice Paid, removes Buyer Credit Hold, sends a WhatsApp receipt, and fires a verified Purchase event back to Meta CAPI.',
   },
 ];
 
@@ -799,7 +799,7 @@ export default function Pricing() {
             </div>
             <div className="rounded-2xl bg-[#0D1628] dark:bg-[#0057FF]/15 border border-slate-800 dark:border-[#0057FF]/35 px-5 py-3 text-right shrink-0">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-sky-300">
-                Typical Separate Stack vs. Leadsetu Growth ({annual ? 'Annual' : 'Monthly'})
+                Typical Separate Stack vs. DialMint Growth ({annual ? 'Annual' : 'Monthly'})
               </div>
               <div className="flex items-baseline justify-end gap-2.5 mt-0.5">
                 <span className="text-sm font-bold line-through text-slate-500">
@@ -819,7 +819,7 @@ export default function Pricing() {
                   <th className="py-3.5 px-5">Software Capability</th>
                   <th className="py-3.5 px-5">Typical Fragmented Stack</th>
                   <th className="py-3.5 px-5 text-[#0057FF] dark:text-sky-400 bg-blue-50/50 dark:bg-[#0057FF]/10">
-                    Leadsetu Growth ({annual ? '₹1,919/mo' : '₹2,399/mo'})
+                    DialMint Growth ({annual ? '₹1,919/mo' : '₹2,399/mo'})
                   </th>
                 </tr>
               </thead>
@@ -853,11 +853,11 @@ export default function Pricing() {
           </p>
         </div>
 
-        {/* ─── 3B. Why Choose Leadsetu Over Other Indian Market CRMs ──── */}
+        {/* ─── 3B. Why Choose DialMint Over Other Indian Market CRMs ──── */}
         <div id="why-leadsetu" className="mt-20 scroll-mt-24">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0057FF] dark:text-sky-400 mb-2">
-              <Layers className="w-4 h-4" /> Why Switch to Leadsetu?
+              <Layers className="w-4 h-4" /> Why Switch to DialMint?
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
               Built where traditional Indian CRMs leave gaps
@@ -892,7 +892,7 @@ export default function Pricing() {
                     <div className="rounded-xl p-3 bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/40">
                       <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
                         <Check className="w-3.5 h-3.5 stroke-[2.8]" />
-                        <span>With Leadsetu CRM</span>
+                        <span>With DialMint CRM</span>
                       </div>
                       <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
                         {adv.leadsetu}

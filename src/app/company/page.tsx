@@ -19,9 +19,9 @@ import Footer from '@/components/landing/Footer';
 import CompanySubnav from '@/components/company/CompanySubnav';
 
 export const metadata: Metadata = {
-  title: 'About Us | Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)',
+  title: 'About Us | DialMint Technologies (Anujali Technologies Pvt. Ltd.)',
   description:
-    'Meet Anjali Yadav (Founder & CEO) and learn how Leadsetu Technologies builds India’s flagship AI-powered B2B CRM, WhatsApp Cloud & 18% GST platform.',
+    'Meet Anjali Yadav (Founder & CEO) and learn how DialMint Technologies builds India’s flagship AI-powered B2B CRM, WhatsApp Cloud & 18% GST platform.',
 };
 
 const companyStats = [
@@ -50,7 +50,7 @@ export default function AboutCompanyPage() {
 
           <div className="block">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border bg-blue-50/90 dark:bg-[#0057FF]/15 text-[#0057FF] dark:text-sky-300 border-[#0057FF]/25">
-              <Sparkles className="w-3.5 h-3.5" /> Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)
+              <Sparkles className="w-3.5 h-3.5" /> DialMint Technologies (Anujali Technologies Pvt. Ltd.)
             </span>
           </div>
 
@@ -62,7 +62,7 @@ export default function AboutCompanyPage() {
           </h1>
 
           <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Built for Indian commerce, Leadsetu unifies IndiaMART lead capture, Official WhatsApp Cloud,
+            Built for Indian commerce, DialMint unifies IndiaMART lead capture, Official WhatsApp Cloud,
             SetuAI deal intelligence, and automated 18% GST collections inside a single platform built
             for how Indian businesses actually close deals.
           </p>
@@ -112,7 +112,7 @@ export default function AboutCompanyPage() {
                 </div>
                 <h2 className="text-2xl font-black text-white">Anjali Yadav</h2>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Leadsetu Technologies · Anujali Technologies Pvt. Ltd.
+                  DialMint Technologies · Anujali Technologies Pvt. Ltd.
                 </p>
               </div>
               <Link
@@ -129,7 +129,7 @@ export default function AboutCompanyPage() {
               <p className="text-base sm:text-xl font-semibold text-slate-100 leading-relaxed">
                 &ldquo;Indian B2B companies don&apos;t fail because they lack leads—they lose deals in
                 personal WhatsApp chats, delayed quotes, and manual GST reconciliation. We built
-                Leadsetu so every SME from Noida to Mumbai can run with enterprise AI precision,
+                DialMint so every SME from Noida to Mumbai can run with enterprise AI precision,
                 strict data privacy, and predictable INR pricing.&rdquo;
               </p>
               <div className="flex flex-wrap gap-2.5 pt-2 text-[11px] font-bold text-slate-300">
@@ -145,7 +145,7 @@ export default function AboutCompanyPage() {
         </div>
       </section>
 
-      {/* ─── 3. Why Leadsetu Architecture Stands Apart ────────────────── */}
+      {/* ─── 3. Why DialMint Architecture Stands Apart ────────────────── */}
       <section className="py-16 bg-slate-50/75 dark:bg-[#091224] border-y border-slate-200/70 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -211,7 +211,7 @@ export default function AboutCompanyPage() {
         </div>
       </section>
 
-      {/* ─── 4. Explore More About Leadsetu ───────────────────────────── */}
+      {/* ─── 4. Explore More About DialMint ───────────────────────────── */}
       <section className="py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
@@ -224,7 +224,7 @@ export default function AboutCompanyPage() {
             },
             {
               icon: Layers,
-              title: 'Careers at Leadsetu',
+              title: 'Careers at DialMint',
               desc: 'Join builders shipping NestJS, Next.js, WebRTC, and LLM systems for Indian SMEs.',
               href: '/company/careers',
               cta: 'View Open Roles',

@@ -218,7 +218,7 @@ function PublicBookingInner() {
               ) : null}
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-brand-blue">
-                  {info?.companyName || 'Leadsetu Booking'}
+                  {info?.companyName || 'DialMint Booking'}
                 </div>
                 <h1 className="text-lg font-black text-brand-navy dark:text-white mt-1">
                   {info?.title || 'Book a Product Demo & Consultation'}

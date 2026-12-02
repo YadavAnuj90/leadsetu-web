@@ -1277,7 +1277,7 @@ function Orbit360Section() {
           <svg
             viewBox="0 0 960 460"
             className="w-full h-full overflow-visible"
-            aria-label="Leadsetu 360-degree CRM ecosystem diagram"
+            aria-label="DialMint 360-degree CRM ecosystem diagram"
           >
             <defs>
               <radialGradient id="prismBeamGrad" cx="50%" cy="34%" r="68%">
@@ -1388,7 +1388,7 @@ function Orbit360Section() {
               />
             ))}
 
-            {/* Center Luminous Elevation Disk beneath the Official Leadsetu Logo */}
+            {/* Center Luminous Elevation Disk beneath the Official DialMint Logo */}
             <ellipse
               cx={ORBIT_CX}
               cy={ORBIT_CY}
@@ -1401,7 +1401,7 @@ function Orbit360Section() {
             />
           </svg>
 
-          {/* Official Leadsetu Logo Center 360° Hub (Replaces Zoho Infinity Mark) */}
+          {/* Official DialMint Logo Center 360° Hub (Replaces Zoho Infinity Mark) */}
           <div
             style={{
               left: '50%',
@@ -1417,12 +1417,12 @@ function Orbit360Section() {
               />
               <img
                 src="/logo.png"
-                alt="Leadsetu Official Logo"
+                alt="DialMint Official Logo"
                 className="w-full h-full rounded-xl object-cover relative z-10"
               />
             </div>
             <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-[#0057FF] text-white text-[9px] sm:text-[10px] font-black tracking-widest uppercase shadow-md">
-              Leadsetu 360°
+              DialMint 360°
             </span>
           </div>
 
@@ -1598,15 +1598,15 @@ function TeamViewsSection() {
               {/* Left Dark-Navy Sidebar with Live Auto-Selecting Workspace Switcher */}
               <div className="hidden md:flex md:col-span-3 bg-[#1A2144] text-slate-200 flex-col justify-between p-3 relative">
                 <div>
-                  {/* Brand Bar with Official Leadsetu Logo */}
+                  {/* Brand Bar with Official DialMint Logo */}
                   <div className="flex items-center gap-2 px-2 py-2 mb-2">
                     <img
                       src="/logo.png"
-                      alt="Leadsetu CRM"
+                      alt="DialMint CRM"
                       className="w-6 h-6 rounded-md object-cover ring-1 ring-white/25"
                     />
-                    <span className="text-xs font-extrabold text-white tracking-tight">
-                      Leadsetu CRM
+                    <span className="font-brand text-xs font-bold text-white tracking-[-0.02em]">
+                      Dial<span className="text-emerald-400">Mint</span>
                     </span>
                   </div>
 
@@ -1991,7 +1991,7 @@ export default function Features() {
               <span className="text-gradient-navy">capture, close &amp; collect GST revenue</span>
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
-              Explore how Leadsetu unifies Instant Forms, AI WhatsApp Bots, IndiaMART &amp; Meta CAPI,
+              Explore how DialMint unifies Instant Forms, AI WhatsApp Bots, IndiaMART &amp; Meta CAPI,
               Kanban Deals, and 18% GST Billing with Razorpay &amp; UPI auto-reconciliation.
             </p>
           </div>
@@ -2083,16 +2083,16 @@ export default function Features() {
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                         <img
                           src="/logo.png"
-                          alt="Leadsetu"
+                          alt="DialMint"
                           className="w-4 h-4 rounded object-cover ml-1.5"
                         />
                         <span className="font-mono text-[11px] text-slate-300">
-                          app.leadsetu.in/{activeTab.id}
+                          app.dialmint.in/{activeTab.id}
                         </span>
                       </div>
                       <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Leadsetu Cloud Live
+                        DialMint Cloud Live
                       </span>
                     </div>
 
@@ -2178,7 +2178,7 @@ export default function Features() {
                           <div className="p-4 rounded-2xl bg-[#075E54]/40 border border-emerald-500/30 space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-emerald-300 flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Leadsetu Verified Business (Green-Tick)
+                                <CheckCircle2 className="w-3.5 h-3.5" /> DialMint Verified Business (Green-Tick)
                               </span>
                               <span className="font-mono text-[11px] text-emerald-200">
                                 Template: ncr_industrial_pricelist_v2
@@ -2241,7 +2241,7 @@ export default function Features() {
                                 5-Digit Admin Workspace Account ID
                               </div>
                               <div className="text-lg font-mono font-extrabold text-white tracking-widest">
-                                #48213 · Leadsetu Technologies
+                                #48213 · DialMint Technologies
                               </div>
                             </div>
                             <span className="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">

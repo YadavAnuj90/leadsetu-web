@@ -107,8 +107,8 @@ export default function WhatsAppTemplateManagerModal({
       city: previewContext?.city || 'Mumbai',
       phone: previewContext?.phone || '+91 98000 00000',
       agentName: previewContext?.agentName || user?.name || 'Sales Team',
-      quoteLink: previewContext?.quoteLink || 'https://leadsetu.in/quote/demo',
-      callLink: previewContext?.callLink || 'https://leadsetu.in/call/demo',
+      quoteLink: previewContext?.quoteLink || 'https://dialmint.in/quote/demo',
+      callLink: previewContext?.callLink || 'https://dialmint.in/call/demo',
     }),
     [previewContext, user?.name],
   );

@@ -224,7 +224,7 @@ export default function VoiceCrmAuditModal({
           : null,
       );
       if (!primaryResp) {
-        setError('Leadsetu AI Gateway returned no response. Verify port 3002.');
+        setError('DialMint AI Gateway returned no response. Verify port 3002.');
       }
     } catch (err) {
       setError(getErrorMessage(err));

@@ -34,7 +34,7 @@ export default function SubscriptionInvoiceModal({
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-white">
-                Leadsetu Subscription GST Tax Invoice · {invoice.invoiceNumber}
+                DialMint Subscription GST Tax Invoice · {invoice.invoiceNumber}
               </h2>
               <p className="text-[11px] text-slate-300">
                 Attached to Workspace Profile · SAC {invoice.sacCode} · 18% GST ITC Eligible
@@ -69,7 +69,7 @@ export default function SubscriptionInvoiceModal({
 
         {/* Printable A4 Invoice Body */}
         <div className="p-6 sm:p-8 space-y-6 max-h-[82vh] overflow-y-auto bg-white dark:bg-[#0D1628] text-slate-900 dark:text-slate-100 print:max-h-none print:overflow-visible print:bg-white print:text-slate-900">
-          {/* Official Header with Leadsetu Brand & Address */}
+          {/* Official Header with DialMint Brand & Address */}
           <div
             className="rounded-2xl p-6 text-white flex flex-col sm:flex-row sm:items-start justify-between gap-4 border border-white/10"
             style={{
@@ -82,7 +82,7 @@ export default function SubscriptionInvoiceModal({
                 Official SaaS Tax Invoice
               </div>
               <h3 className="text-2xl font-extrabold tracking-tight text-white">
-                LEADSETU
+                DIALMINT
               </h3>
               <p className="text-xs font-bold text-sky-100">
                 {invoice.sellerCompany}
@@ -190,7 +190,7 @@ export default function SubscriptionInvoiceModal({
                 <tr>
                   <td className="py-4 px-4">
                     <div className="font-extrabold text-slate-900 dark:text-white">
-                      Leadsetu Cloud CRM — {invoice.planName}
+                      DialMint Cloud CRM — {invoice.planName}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">
                       AI Lead Scoring, Official WhatsApp Cloud Inbox, GST Quotations, AR Ledger &amp; SLA Support
@@ -284,11 +284,11 @@ export default function SubscriptionInvoiceModal({
             </div>
           </div>
 
-          {/* Warm Leadsetu Greeting & Appreciation Card */}
+          {/* Warm DialMint Greeting & Appreciation Card */}
           <div className="rounded-2xl p-5 bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 dark:from-blue-950/60 dark:via-indigo-950/50 dark:to-slate-900/90 border border-blue-200 dark:border-blue-500/35 space-y-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
               <HeartHandshake className="w-4 h-4 text-blue-600 dark:text-sky-400" />
-              A Warm Greeting &amp; Thank You for Choosing Leadsetu
+              A Warm Greeting &amp; Thank You for Choosing DialMint
             </div>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
               {invoice.greetingNote}

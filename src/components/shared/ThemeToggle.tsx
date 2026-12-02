@@ -28,7 +28,7 @@ const THEME_OPTIONS: {
     id: 'static-blue',
     name: 'Royal Sapphire',
     badge: 'STATIC',
-    desc: 'Crisp classic Leadsetu Navy & Blue palette',
+    desc: 'Crisp classic DialMint Navy & Blue palette',
     swatchStyle: '#3978EA',
   },
   {

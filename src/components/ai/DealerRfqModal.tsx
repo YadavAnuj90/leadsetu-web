@@ -163,7 +163,7 @@ export default function DealerRfqModal({
           : null,
       );
       if (!res.response) {
-        setError('Leadsetu AI Gateway did not return a response.');
+        setError('DialMint AI Gateway did not return a response.');
       }
     } catch (err) {
       setError(getErrorMessage(err));

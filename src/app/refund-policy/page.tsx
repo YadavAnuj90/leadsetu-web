@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'Refund & Cancellation Policy | Leadsetu CRM',
+  title: 'Refund & Cancellation Policy | DialMint CRM',
   description:
-    'Transparent SaaS subscription cancellation, 14-day trial terms, and GST Credit Note refund policy for Leadsetu CRM.',
+    'Transparent SaaS subscription cancellation, 14-day trial terms, and GST Credit Note refund policy for DialMint CRM.',
 };
 
 export default function RefundPolicyPage() {
@@ -13,7 +13,7 @@ export default function RefundPolicyPage() {
       activeHref="/refund-policy"
       badge="Billing & Refunds"
       title="Refund & Cancellation Policy"
-      subtitle="Clear subscription cancellation, 14-day trial, and GST-compliant refund procedures for Leadsetu CRM plans and wallet top-ups."
+      subtitle="Clear subscription cancellation, 14-day trial, and GST-compliant refund procedures for DialMint CRM plans and wallet top-ups."
       sections={[
         {
           id: 'trial-cancellation',

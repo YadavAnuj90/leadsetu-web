@@ -408,7 +408,7 @@ export default function QuotationsPage() {
       if (mode === 'tally') {
         const res = await exportTallyXmlApi({ includeMasters: true });
         download(
-          res.filename || `Leadsetu-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`,
+          res.filename || `DialMint-TallyPrime-${new Date().toISOString().slice(0, 10)}.xml`,
           res.xml,
           'application/xml;charset=utf-8;',
         );
@@ -1493,7 +1493,7 @@ export default function QuotationsPage() {
                     <Sparkles className="w-3.5 h-3.5" /> {segCopy.quoteLegalSubLabel}
                   </div>
                   <h3 className="text-xl font-extrabold text-brand-navy mt-1">
-                    {tenant?.name || 'Leadsetu Technologies Pvt. Ltd.'}
+                    {tenant?.name || 'DialMint Technologies Pvt. Ltd.'}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Noida Electronic City, Sector 62, Noida, Uttar Pradesh – 201309

@@ -193,8 +193,8 @@ export async function exportSuperAdminBillingCsvApi(
   const filename =
     match?.[1] ||
     (type === 'tds'
-      ? `Leadsetu-Platform-TDS-${month || 'all'}.csv`
-      : `Leadsetu-GSTR1-${month || 'all'}.csv`);
+      ? `DialMint-Platform-TDS-${month || 'all'}.csv`
+      : `DialMint-GSTR1-${month || 'all'}.csv`);
   return { blob: response.data as Blob, filename };
 }
 
@@ -370,7 +370,7 @@ export async function exportTenantDpdpDataApi(
   const match = disposition.match(/filename="([^"]+)"/);
   return {
     blob: response.data as Blob,
-    filename: match?.[1] || `Leadsetu-DPDP-Backup-${tenantId}.json`,
+    filename: match?.[1] || `DialMint-DPDP-Backup-${tenantId}.json`,
   };
 }
 

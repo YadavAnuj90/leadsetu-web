@@ -446,7 +446,7 @@ export default function LeadsPage() {
         <div className="bg-white rounded-3xl p-16 border border-slate-200/80 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-7 h-7 animate-spin text-brand-blue" />
           <span className="text-sm font-semibold text-slate-600">
-            Fetching &amp; scoring leads from Leadsetu Cloud...
+            Fetching &amp; scoring leads from DialMint Cloud...
           </span>
         </div>
       ) : leads.length === 0 ? (

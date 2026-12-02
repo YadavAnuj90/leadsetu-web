@@ -117,7 +117,7 @@ export default function AskAiCopilotDrawer({
       const res = await askAiCopilotChatApi({ question: trimmed });
       const env = res.response;
       if (!env) {
-        setError('Leadsetu AI Gateway returned no answer.');
+        setError('DialMint AI Gateway returned no answer.');
         return;
       }
       setTurns((prev) => [
@@ -157,7 +157,7 @@ export default function AskAiCopilotDrawer({
               </div>
               <div>
                 <h2 className="text-sm font-extrabold text-brand-navy dark:text-white">
-                  Ask Leadsetu AI Copilot
+                  Ask DialMint AI Copilot
                 </h2>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                   <Database className="w-3 h-3 text-brand-blue" /> Product Catalogue, Document Vault &amp; CRM RAG + 1-Click Actions

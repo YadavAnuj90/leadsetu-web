@@ -12,8 +12,8 @@ export const WHATSAPP_VARIABLE_LIST: WhatsAppVariableMeta[] = [
   { key: 'city', token: '{{city}}', label: 'City', example: 'Mumbai' },
   { key: 'phone', token: '{{phone}}', label: 'Phone Number', example: '+91 98112 45678' },
   { key: 'agent_name', token: '{{agent_name}}', label: 'Your Name (Agent)', example: 'Anuj' },
-  { key: 'quote_link', token: '{{quote_link}}', label: 'Quotation Link', example: 'https://leadsetu.in/quote/demo' },
-  { key: 'call_link', token: '{{call_link}}', label: 'Click-to-Call Link', example: 'https://leadsetu.in/call/demo' },
+  { key: 'quote_link', token: '{{quote_link}}', label: 'Quotation Link', example: 'https://dialmint.in/quote/demo' },
+  { key: 'call_link', token: '{{call_link}}', label: 'Click-to-Call Link', example: 'https://dialmint.in/call/demo' },
 ];
 
 export interface WhatsAppVariableContext {

@@ -492,7 +492,7 @@ export default function DealsPage() {
         <div className="bg-white dark:bg-[#0D1628] rounded-3xl p-16 border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-7 h-7 animate-spin text-brand-blue" />
           <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-            Loading Kanban pipeline from Leadsetu Cloud...
+            Loading Kanban pipeline from DialMint Cloud...
           </span>
         </div>
       ) : viewMode === 'board' ? (

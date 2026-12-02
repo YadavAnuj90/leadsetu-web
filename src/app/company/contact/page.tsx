@@ -208,7 +208,7 @@ export default function ContactOfficesPage() {
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1] max-w-3xl mx-auto">
             Talk directly with our{' '}
             <span className="bg-gradient-to-r from-[#0057FF] to-[#2563EB] dark:from-sky-400 dark:to-blue-400 bg-clip-text text-transparent">
-              Leadsetu HQ team.
+              DialMint HQ team.
             </span>
           </h1>
 
@@ -227,7 +227,7 @@ export default function ContactOfficesPage() {
           <div className="lg:col-span-5 space-y-5">
             <div className="rounded-3xl p-7 bg-[#FAFCFF] dark:bg-[#0D1628] border border-slate-200/85 dark:border-slate-800 shadow-sm space-y-3">
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0057FF] dark:text-sky-400">
-                <MapPin className="w-4 h-4" /> Leadsetu Cloud HQ
+                <MapPin className="w-4 h-4" /> DialMint Cloud HQ
               </div>
               <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
                 Product, AI &amp; Engineering Hub
@@ -247,7 +247,7 @@ export default function ContactOfficesPage() {
                 Executive, Sales &amp; GST Advisory Desk
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Leadsetu Technologies (Anujali Technologies Pvt. Ltd.) ·
+                DialMint Technologies (Anujali Technologies Pvt. Ltd.) ·
                 Enterprise Billing, Compliance &amp; Partner Program.
               </p>
             </div>
@@ -264,18 +264,18 @@ export default function ContactOfficesPage() {
                 <span>+91 8851520832 (Mon–Sat, 9 AM – 8 PM IST)</span>
               </a>
               <a
-                href="mailto:hello@leadsetu.in"
+                href="mailto:hello@dialmint.in"
                 className="flex items-center gap-2.5 text-sm font-bold text-white hover:text-sky-300 transition-colors"
               >
                 <Mail className="w-4 h-4 text-sky-400" />
-                <span>hello@leadsetu.in</span>
+                <span>hello@dialmint.in</span>
               </a>
               <a
-                href="mailto:billing@leadsetu.in"
+                href="mailto:billing@dialmint.in"
                 className="flex items-center gap-2.5 text-sm font-bold text-slate-300 hover:text-white transition-colors"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>billing@leadsetu.in (GST &amp; Procurement)</span>
+                <span>billing@dialmint.in (GST &amp; Procurement)</span>
               </a>
               <div className="pt-2 border-t border-white/10 flex items-center gap-2 text-emerald-300 font-semibold">
                 <Clock className="w-3.5 h-3.5" />
@@ -304,7 +304,7 @@ export default function ContactOfficesPage() {
                     <div className="flex items-center gap-2 font-extrabold text-sm">
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>
-                        Inquiry logged with Leadsetu HQ ({submittedRecord.company})
+                        Inquiry logged with DialMint HQ ({submittedRecord.company})
                       </span>
                     </div>
                     <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600/15">
@@ -601,7 +601,7 @@ export default function ContactOfficesPage() {
                   )}
                   <span>
                     {submitting
-                      ? 'Submitting to Leadsetu HQ...'
+                      ? 'Submitting to DialMint HQ...'
                       : 'Send Message & Pick Demo Slot'}
                   </span>
                 </button>

@@ -169,7 +169,7 @@ export default function IntegrationsSettingsPage() {
     'whatsapp' | 'indiamart' | 'webhooks' | 'meta' | 'omnichannel' | 'chrome_ext'
   >('whatsapp');
 
-  // Built-In Leadsetu WhatsApp Onboarding state (only essential company info)
+  // Built-In DialMint WhatsApp Onboarding state (only essential company info)
   const [waConfig, setWaConfig] = useState<WhatsAppCloudConfig | null>(null);
   const [waLoading, setWaLoading] = useState(true);
   const [waCompanyName, setWaCompanyName] = useState('');
@@ -283,7 +283,7 @@ export default function IntegrationsSettingsPage() {
         type: 'success',
         message: `Company WhatsApp connected (${updated.verifiedPhoneNumber}${
           updated.businessDisplayName ? ` · ${updated.businessDisplayName}` : ''
-        }). All API & webhook routing is managed automatically by Leadsetu.`,
+        }). All API & webhook routing is managed automatically by DialMint.`,
       });
     } catch (err) {
       setWaFeedback({
@@ -304,7 +304,7 @@ export default function IntegrationsSettingsPage() {
       setWaFeedback({
         type: 'error',
         message:
-          '1-Click Embedded Signup is still being provisioned by Leadsetu HQ. Please use Leadsetu Managed Gateway if available, or contact support.',
+          '1-Click Embedded Signup is still being provisioned by DialMint HQ. Please use DialMint Managed Gateway if available, or contact support.',
       });
       return;
     }
@@ -426,7 +426,7 @@ export default function IntegrationsSettingsPage() {
       setWaConfig(updated);
       setWaFeedback({
         type: 'success',
-        message: `Leadsetu Managed WhatsApp Gateway activated${
+        message: `DialMint Managed WhatsApp Gateway activated${
           updated.verifiedPhoneNumber
             ? ` (${updated.verifiedPhoneNumber})`
             : ''
@@ -599,11 +599,11 @@ export default function IntegrationsSettingsPage() {
       id: 'whatsapp',
       name: '1. WhatsApp Business Cloud',
       shortLabel: 'WhatsApp Cloud',
-      desc: '1-click company WhatsApp onboarding & Leadsetu Managed Gateway.',
+      desc: '1-click company WhatsApp onboarding & DialMint Managed Gateway.',
       status: isOwnConnected
         ? 'Connected · Own Number'
         : isManagedConnected
-          ? 'Connected · Leadsetu Gateway'
+          ? 'Connected · DialMint Gateway'
           : 'CRM + wa.me Ready',
       meta:
         waConfig?.verifiedPhoneNumber ||
@@ -756,7 +756,7 @@ export default function IntegrationsSettingsPage() {
       {/* ─── TAB 1: WHATSAPP BUSINESS CLOUD ──────────────────────────────── */}
       {activeChannelTab === 'whatsapp' && (
         <div className="space-y-6">
-      {/* Built-In Leadsetu WhatsApp Business Panel */}
+      {/* Built-In DialMint WhatsApp Business Panel */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -766,7 +766,7 @@ export default function IntegrationsSettingsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-extrabold text-brand-navy">
-                  Connect Your Company WhatsApp (Built-In by Leadsetu)
+                  Connect Your Company WhatsApp (Built-In by DialMint)
                 </h2>
                 {waLoading ? (
                   <span className="text-[11px] text-slate-400">Checking status...</span>
@@ -779,7 +779,7 @@ export default function IntegrationsSettingsPage() {
                   </span>
                 ) : isManagedConnected ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                    <Wifi className="w-3 h-3" /> Leadsetu Shared Number
+                    <Wifi className="w-3 h-3" /> DialMint Shared Number
                     {waConfig?.verifiedPhoneNumber
                       ? ` · ${waConfig.verifiedPhoneNumber}`
                       : ''}
@@ -791,7 +791,7 @@ export default function IntegrationsSettingsPage() {
                 )}
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Enter only your company&apos;s display name and WhatsApp mobile number below. Leadsetu handles all WhatsApp Cloud routing, templates, attachments, and delivery ticks automatically — no API tokens or developer setup needed.
+                Enter only your company&apos;s display name and WhatsApp mobile number below. DialMint handles all WhatsApp Cloud routing, templates, attachments, and delivery ticks automatically — no API tokens or developer setup needed.
               </p>
             </div>
           </div>
@@ -806,7 +806,7 @@ export default function IntegrationsSettingsPage() {
               </span>
               <p className="text-sm font-extrabold text-brand-navy mt-0.5">
                 {waConfig?.businessDisplayName ||
-                  (isManagedConnected ? 'Leadsetu Official Gateway' : 'WhatsApp Business')}
+                  (isManagedConnected ? 'DialMint Official Gateway' : 'WhatsApp Business')}
               </p>
             </div>
             <div>
@@ -814,7 +814,7 @@ export default function IntegrationsSettingsPage() {
                 Connected WhatsApp Number
               </span>
               <p className="text-sm font-mono font-bold text-emerald-700 mt-0.5">
-                {waConfig?.verifiedPhoneNumber || 'Verified via Leadsetu'}
+                {waConfig?.verifiedPhoneNumber || 'Verified via DialMint'}
               </p>
             </div>
             <div>
@@ -824,7 +824,7 @@ export default function IntegrationsSettingsPage() {
               <p className="text-xs font-bold text-emerald-700 mt-1">
                 {isOwnConnected
                   ? 'Active · Company WhatsApp Number'
-                  : 'Active · Leadsetu Shared Gateway'}
+                  : 'Active · DialMint Shared Gateway'}
               </p>
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 {waConfig?.qualityRating && (
@@ -908,7 +908,7 @@ export default function IntegrationsSettingsPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
               <span className="text-[11px] text-slate-500">
-                No API tokens, Phone Number IDs, or webhook URLs required — Leadsetu configures everything automatically.
+                No API tokens, Phone Number IDs, or webhook URLs required — DialMint configures everything automatically.
               </span>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -976,7 +976,7 @@ export default function IntegrationsSettingsPage() {
                       <Wifi className="w-3.5 h-3.5" />
                     )}
                     <span>
-                      Use Leadsetu Shared Number
+                      Use DialMint Shared Number
                       {waConfig.managedDisplayNumber
                         ? ` (${waConfig.managedDisplayNumber})`
                         : ''}

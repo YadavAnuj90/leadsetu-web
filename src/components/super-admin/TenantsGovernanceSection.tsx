@@ -1880,7 +1880,7 @@ export default function TenantsGovernanceSection({
                         set: setRequireStrongPwd,
                       },
                       {
-                        label: 'Allow Leadsetu HQ Support Impersonation',
+                        label: 'Allow DialMint HQ Support Impersonation',
                         desc: 'If disabled, even Super Admins cannot impersonate into this tenant.',
                         val: allowImpersonation,
                         set: setAllowImpersonation,

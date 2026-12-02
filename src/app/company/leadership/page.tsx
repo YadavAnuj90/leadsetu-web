@@ -18,9 +18,9 @@ import Footer from '@/components/landing/Footer';
 import CompanySubnav from '@/components/company/CompanySubnav';
 
 export const metadata: Metadata = {
-  title: 'Leadership & Mission | Leadsetu Technologies',
+  title: 'Leadership & Mission | DialMint Technologies',
   description:
-    'Leadership profile of Anjali Yadav, Founder & CEO of Leadsetu Technologies (Anujali Technologies Pvt. Ltd.), our mission, core operating principles, and milestones.',
+    'Leadership profile of Anjali Yadav, Founder & CEO of DialMint Technologies (Anujali Technologies Pvt. Ltd.), our mission, core operating principles, and milestones.',
 };
 
 const principles = [
@@ -44,9 +44,9 @@ const principles = [
 const milestones = [
   {
     year: '2024',
-    title: 'Foundation of Leadsetu',
+    title: 'Foundation of DialMint',
     detail:
-      'Anjali Yadav founded Leadsetu Technologies (Anujali Technologies Pvt. Ltd.) after seeing SME distributors lose 30%+ inbound inquiries between spreadsheets and personal WhatsApp.',
+      'Anjali Yadav founded DialMint Technologies (Anujali Technologies Pvt. Ltd.) after seeing SME distributors lose 30%+ inbound inquiries between spreadsheets and personal WhatsApp.',
   },
   {
     year: '2025',
@@ -128,7 +128,7 @@ export default function LeadershipMissionPage() {
               <div>
                 <h2 className="text-2xl sm:text-3xl font-black text-white">Anjali Yadav</h2>
                 <p className="text-xs font-semibold text-sky-300 mt-1">
-                  Founder &amp; Chief Executive Officer · Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)
+                  Founder &amp; Chief Executive Officer · DialMint Technologies (Anujali Technologies Pvt. Ltd.)
                 </p>
               </div>
 
@@ -162,7 +162,7 @@ export default function LeadershipMissionPage() {
                 actually work—never the other way around.&rdquo;
               </blockquote>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                At Leadsetu Technologies, our commitment under Anjali Yadav&apos;s leadership is
+                At DialMint Technologies, our commitment under Anjali Yadav&apos;s leadership is
                 simple: keep pricing honest in INR, protect tenant customer data with strict RBAC and
                 DPDP privacy boundaries, and ship pragmatic SetuAI automations that save every sales
                 team hours every day.
@@ -196,7 +196,7 @@ export default function LeadershipMissionPage() {
               <Sparkles className="w-3.5 h-3.5" /> Our Operating Principles
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-              How every Leadsetu product decision is made
+              How every DialMint product decision is made
             </h2>
           </div>
 

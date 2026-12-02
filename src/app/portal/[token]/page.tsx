@@ -1112,7 +1112,7 @@ export default function BuyerMagicPortalPage() {
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#0057FF]" />
             <span>
-              Powered by <strong className="text-slate-900">Leadsetu AI CRM</strong> · Automated
+              Powered by <strong className="text-slate-900">DialMint AI CRM</strong> · Automated
               GST Quotations, Udhaar &amp; Dealer Portals
             </span>
           </div>

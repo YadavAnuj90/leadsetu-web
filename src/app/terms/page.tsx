@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Leadsetu CRM',
+  title: 'Terms of Service | DialMint CRM',
   description:
-    'Authorized Terms of Service governing Leadsetu CRM SaaS subscriptions, WhatsApp Cloud API usage, and GST billing.',
+    'Authorized Terms of Service governing DialMint CRM SaaS subscriptions, WhatsApp Cloud API usage, and GST billing.',
 };
 
 export default function TermsOfServicePage() {
@@ -13,13 +13,13 @@ export default function TermsOfServicePage() {
       activeHref="/terms"
       badge="Legal Agreement"
       title="Terms of Service"
-      subtitle="Governing terms for businesses and authorized representatives using Leadsetu CRM, WhatsApp Cloud integrations, and billing automation provided by Anujali Technologies Pvt. Ltd."
+      subtitle="Governing terms for businesses and authorized representatives using DialMint CRM, WhatsApp Cloud integrations, and billing automation provided by Anujali Technologies Pvt. Ltd."
       sections={[
         {
           id: 'eligibility',
           title: 'Account Authorization & Workspace Access',
           body: [
-            'By registering a Leadsetu workspace, you represent that you are authorized to act on behalf of your business entity and agree to maintain accurate GSTIN, company, and billing records.',
+            'By registering a DialMint workspace, you represent that you are authorized to act on behalf of your business entity and agree to maintain accurate GSTIN, company, and billing records.',
             'Each tenant organization is responsible for user roles (Owner, Admin, Manager, Sales, Support), API keys, and webhook secrets configured inside its workspace.',
           ],
         },
@@ -31,7 +31,7 @@ export default function TermsOfServicePage() {
           ],
           bullets: [
             'Subscribers must obtain verifiable buyer opt-in prior to sending promotional templates.',
-            'Leadsetu strictly enforces STOP / DND opt-out keywords; bypassing opt-out controls is prohibited and may result in immediate workspace suspension.',
+            'DialMint strictly enforces STOP / DND opt-out keywords; bypassing opt-out controls is prohibited and may result in immediate workspace suspension.',
             'Harassment, fraudulent invoicing, phishing payment links, or unauthorized data scraping are strictly forbidden.',
           ],
         },

@@ -184,7 +184,7 @@ export default function GstinProviderSection() {
               GSTIN Trust Verification Provider Vault
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
-              Connect an external GSTN lookup provider (Sandbox / ClearTax / MasterGST / AppyFlow) without server restarts. When unconfigured, Leadsetu automatically falls back to built-in Mod-36 check-digit + workspace invoice ledger risk scoring.
+              Connect an external GSTN lookup provider (Sandbox / ClearTax / MasterGST / AppyFlow) without server restarts. When unconfigured, DialMint automatically falls back to built-in Mod-36 check-digit + workspace invoice ledger risk scoring.
             </p>
           </div>
 

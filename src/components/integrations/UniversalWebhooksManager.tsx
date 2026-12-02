@@ -1260,7 +1260,7 @@ export default function UniversalWebhooksManager() {
                             <tr className="bg-slate-900/80 border-b border-slate-800 text-[11px] uppercase text-slate-400">
                               <th className="py-2.5 px-4">Incoming Payload Key</th>
                               <th className="py-2.5 px-4">Sample Value Captured</th>
-                              <th className="py-2.5 px-4">Target Leadsetu CRM Field</th>
+                              <th className="py-2.5 px-4">Target DialMint CRM Field</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/70">

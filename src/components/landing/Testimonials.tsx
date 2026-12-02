@@ -9,7 +9,7 @@ const testimonials = [
     impact: '+42% Revenue in 90 Days',
     avatarColor: '#3978EA',
     quote:
-      'Leadsetu ne hamara IndiaMART aur WhatsApp lead response time 4 ghante se 30 seconds kar diya. Clients get instant GST quotations on WhatsApp, and our monthly conversions jumped 42% in one quarter.',
+      'DialMint ne hamara IndiaMART aur WhatsApp lead response time 4 ghante se 30 seconds kar diya. Clients get instant GST quotations on WhatsApp, and our monthly conversions jumped 42% in one quarter.',
     rating: 5,
   },
   {
@@ -20,7 +20,7 @@ const testimonials = [
     impact: '3.4x More Site Visits',
     avatarColor: '#8B5CF6',
     quote:
-      'We used to juggle Excel sheets, Meta Lead Ads, and 8 brokers on personal WhatsApp. Leadsetu replaced all of them. The SetuAI lead score accurately flags which property buyers have ready budgets.',
+      'We used to juggle Excel sheets, Meta Lead Ads, and 8 brokers on personal WhatsApp. DialMint replaced all of them. The SetuAI lead score accurately flags which property buyers have ready budgets.',
     rating: 5,
   },
   {
@@ -62,7 +62,7 @@ export default function Testimonials() {
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg">
             See how high-growth Indian founders and sales directors transformed their revenue
-            pipelines with Leadsetu.
+            pipelines with DialMint.
           </p>
         </div>
 

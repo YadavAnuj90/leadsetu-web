@@ -747,7 +747,7 @@ export default function BulkCsvImportModal({
                     <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase font-bold text-slate-500">
                       <th className="py-2.5 px-4">Spreadsheet Header</th>
                       <th className="py-2.5 px-4">Sample Value (Row 1)</th>
-                      <th className="py-2.5 px-4">LeadSetu Target Field</th>
+                      <th className="py-2.5 px-4">DialMint Target Field</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -391,7 +391,7 @@ export default function InstantFormRenderer({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-[#0F172A] truncate">
-                    {form.companyName || 'Leadsetu Partner'}
+                    {form.companyName || 'DialMint Partner'}
                   </p>
                   <p className="text-[10.5px] font-semibold text-[#64748B]">
                     Verified Business Inquiry
@@ -794,7 +794,7 @@ export default function InstantFormRenderer({
 
       <div className="pt-3 mt-3 border-t border-[#F1F5F9] flex items-center justify-center gap-1 text-[10px] font-semibold text-slate-400">
         <Sparkles className="w-3 h-3 text-blue-500" />
-        <span>Powered by Leadsetu AI CRM</span>
+        <span>Powered by DialMint AI CRM</span>
       </div>
     </div>
   );

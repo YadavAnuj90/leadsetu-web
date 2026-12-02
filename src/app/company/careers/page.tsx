@@ -130,7 +130,7 @@ const HIRING_STEPS = [
     step: '03',
     title: 'Practical Craft Deep-Dive',
     detail:
-      'Real-world problem solving or system design grounded in Leadsetu’s actual stack — zero trick brainteasers.',
+      'Real-world problem solving or system design grounded in DialMint’s actual stack — zero trick brainteasers.',
   },
   {
     step: '04',
@@ -372,7 +372,7 @@ export default function CareersPage() {
       <section className="py-16 md:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0057FF] dark:text-sky-400 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Why Join Leadsetu
+            <Sparkles className="w-3.5 h-3.5" /> Why Join DialMint
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
             High trust, steep learning curve, real ownership
@@ -403,13 +403,13 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* ─── 3. Life at Leadsetu ──────────────────────────────────────── */}
+      {/* ─── 3. Life at DialMint ──────────────────────────────────────── */}
       <section className="py-16 md:py-20 bg-slate-50/75 dark:bg-[#091224] border-y border-slate-200/70 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0057FF] dark:text-sky-400 mb-2">
-                <Coffee className="w-3.5 h-3.5" /> Life at Leadsetu
+                <Coffee className="w-3.5 h-3.5" /> Life at DialMint
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                 Inside our engineering &amp; product builder culture
@@ -693,7 +693,7 @@ export default function CareersPage() {
                 Don&apos;t see your exact role?
               </div>
               <h3 className="text-lg sm:text-xl font-black">
-                Pitch us how you can accelerate Leadsetu
+                Pitch us how you can accelerate DialMint
               </h3>
               <p className="text-xs sm:text-sm text-slate-300">
                 Strong engineers, AI researchers, and GTM builders are always

@@ -35,7 +35,7 @@ function formatInrPlain(n: number): string {
 }
 
 /**
- * Generates an authentic, self-contained A4 PDF 1.4 binary document for a Leadsetu
+ * Generates an authentic, self-contained A4 PDF 1.4 binary document for a DialMint
  * subscription GST Tax Invoice and triggers an instant browser download.
  */
 export function buildSubscriptionInvoicePdfBlob(
@@ -87,7 +87,7 @@ export function buildSubscriptionInvoicePdfBlob(
   // A4 dimensions: 595 x 842 pt
   // Top Navy Header Banner
   drawRect(0, 738, 595, 104, 0.09, 0.14, 0.23);
-  drawText(40, 800, 20, 'LEADSETU', true, 1, 1, 1);
+  drawText(40, 800, 20, 'DIALMINT', true, 1, 1, 1);
   drawText(
     40,
     782,
@@ -102,7 +102,7 @@ export function buildSubscriptionInvoicePdfBlob(
     40,
     766,
     8.5,
-    inv.sellerCompany || 'Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)',
+    inv.sellerCompany || 'DialMint Technologies (Anujali Technologies Pvt. Ltd.)',
     false,
     0.82,
     0.88,
@@ -160,12 +160,12 @@ export function buildSubscriptionInvoicePdfBlob(
   // Billed By & Billed To Cards
   drawRect(40, 608, 250, 112, 0.96, 0.98, 1);
   drawStrokeRect(40, 608, 250, 112, 0.82, 0.86, 0.92);
-  drawText(52, 702, 8.5, 'ISSUED BY (SUPPLIER - LEADSETU)', true, 0.22, 0.47, 0.92);
+  drawText(52, 702, 8.5, 'ISSUED BY (SUPPLIER - DIALMINT)', true, 0.22, 0.47, 0.92);
   drawText(
     52,
     686,
     9.5,
-    inv.sellerCompany || 'Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)',
+    inv.sellerCompany || 'DialMint Technologies (Anujali Technologies Pvt. Ltd.)',
     true,
   );
   const sellerLines = wrapText(
@@ -187,7 +187,7 @@ export function buildSubscriptionInvoicePdfBlob(
     52,
     626,
     8.5,
-    `Billing Desk: ${inv.sellerEmail || 'billing@leadsetu.in'} | SAC: 998314`,
+    `Billing Desk: ${inv.sellerEmail || 'billing@dialmint.in'} | SAC: 998314`,
     false,
     0.3,
     0.35,
@@ -260,7 +260,7 @@ export function buildSubscriptionInvoicePdfBlob(
     52,
     498,
     9.5,
-    `Leadsetu Cloud CRM - ${inv.planName}`,
+    `DialMint Cloud CRM - ${inv.planName}`,
     true,
   );
   drawText(
@@ -325,14 +325,14 @@ export function buildSubscriptionInvoicePdfBlob(
     0.48,
   );
 
-  // Warm Leadsetu Greeting & Appreciation Box
+  // Warm DialMint Greeting & Appreciation Box
   drawRect(40, 210, 515, 110, 0.94, 0.97, 1);
   drawStrokeRect(40, 210, 515, 110, 0.45, 0.65, 0.96);
   drawText(
     54,
     298,
     10,
-    'GREETINGS & THANK YOU FOR CHOOSING LEADSETU!',
+    'GREETINGS & THANK YOU FOR CHOOSING DIALMINT!',
     true,
     0.15,
     0.39,
@@ -340,7 +340,7 @@ export function buildSubscriptionInvoicePdfBlob(
   );
   const greetingText =
     inv.greetingNote ||
-    `Dear ${inv.buyerCompany} Team, thank you for choosing Leadsetu to bridge every B2B lead, deal, and GST workflow across India! Warm regards, Team Leadsetu (New Delhi).`;
+    `Dear ${inv.buyerCompany} Team, thank you for choosing DialMint to convert every B2B lead, deal, and GST workflow into revenue across India! Warm regards, Team DialMint (New Delhi).`;
   const greetingLines = wrapText(greetingText, 88);
   greetingLines.slice(0, 4).forEach((line, idx) => {
     drawText(54, 276 - idx * 14, 9, line, false, 0.14, 0.18, 0.28);
@@ -351,14 +351,14 @@ export function buildSubscriptionInvoicePdfBlob(
     40,
     120,
     8.5,
-    'Authorized Signatory - Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)',
+    'Authorized Signatory - DialMint Technologies (Anujali Technologies Pvt. Ltd.)',
     true,
   );
   drawText(
     40,
     104,
     8,
-    'Registered Office: Tower B, 7th Floor, Sector 62, Noida, UP - 201309 | hello@leadsetu.in',
+    'Registered Office: Tower B, 7th Floor, Sector 62, Noida, UP - 201309 | hello@dialmint.in',
     false,
     0.4,
     0.45,
@@ -411,7 +411,7 @@ export function downloadSubscriptionInvoicePdf(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Leadsetu-Subscription-Invoice-${inv.invoiceNumber}.pdf`;
+  a.download = `DialMint-Subscription-Invoice-${inv.invoiceNumber}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();

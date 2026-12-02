@@ -5,7 +5,7 @@ import CTABanner from '@/components/landing/CTABanner';
 import Footer from '@/components/landing/Footer';
 
 export const metadata: Metadata = {
-  title: 'Pricing & Plans | Leadsetu CRM',
+  title: 'Pricing & Plans | DialMint CRM',
   description:
     'Transparent INR SaaS plans for Indian B2B sales teams. Compare Starter, Growth, and Enterprise features, AI & WhatsApp quotas, 18% GST ITC invoices, and FAQs.',
 };

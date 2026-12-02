@@ -399,7 +399,7 @@ export default function TicketsPage() {
     const waPhone =
       digits.length === 10 ? `91${digits}` : digits.length >= 11 ? digits : '';
     const msg = encodeURIComponent(
-      `Namaste ${t.customerName || t.company || 'Sir/Madam'},\n\nSupport update from *${tenant?.companyName?.trim() || 'Leadsetu Service Desk'}* regarding Ticket *${t.ticketNumber}*:\n\n• Subject: ${t.subject}\n• Current Status: *${STATUS_LABELS[t.status].toUpperCase()}*\n• Assigned Engineer: ${t.assignedToName || 'Support Team'}${t.assignedToPhone ? ` (${t.assignedToPhone})` : ''}\n• Target SLA: ${t.slaDueAt || 'Priority'}${
+      `Namaste ${t.customerName || t.company || 'Sir/Madam'},\n\nSupport update from *${tenant?.companyName?.trim() || 'DialMint Service Desk'}* regarding Ticket *${t.ticketNumber}*:\n\n• Subject: ${t.subject}\n• Current Status: *${STATUS_LABELS[t.status].toUpperCase()}*\n• Assigned Engineer: ${t.assignedToName || 'Support Team'}${t.assignedToPhone ? ` (${t.assignedToPhone})` : ''}\n• Target SLA: ${t.slaDueAt || 'Priority'}${
         t.resolutionSummary ? `\n• Resolution Note: ${t.resolutionSummary}` : ''
       }\n\nReply here if you need any immediate assistance.`,
     );

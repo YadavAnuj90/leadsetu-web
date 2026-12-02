@@ -115,7 +115,7 @@ export default function BusinessModeCard({ onUpdated }: BusinessModeCardProps) {
             Business Model &amp; Module Terminology
           </h2>
           <p className="text-xs text-slate-500 max-w-2xl">
-            Tailor Leadsetu sidebar names and visible tools for your exact workflow—B2B wholesale,
+            Tailor DialMint sidebar names and visible tools for your exact workflow—B2B wholesale,
             small MSME, B2C retail/D2C, Hybrid, BPO calling, or Education admissions—with zero feature loss.
           </p>
         </div>

@@ -484,7 +484,7 @@ export default function CampaignsPage() {
           <div className="bg-white rounded-3xl p-16 border border-slate-200/80 flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-7 h-7 animate-spin text-brand-blue" />
             <p className="text-xs font-semibold">
-              Loading WhatsApp Broadcast Campaigns from Leadsetu Cloud...
+              Loading WhatsApp Broadcast Campaigns from DialMint Cloud...
             </p>
           </div>
         ) : campaigns.length === 0 ? (
@@ -1046,7 +1046,7 @@ export default function CampaignsPage() {
                     </div>
                     <div>
                       <div className="text-xs font-bold flex items-center gap-1">
-                        {tenant?.name || 'Leadsetu Technologies'}
+                        {tenant?.name || 'DialMint Technologies'}
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 fill-emerald-600" />
                       </div>
                       <div className="text-[10px] text-emerald-100">

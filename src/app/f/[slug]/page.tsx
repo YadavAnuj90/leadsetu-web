@@ -103,7 +103,7 @@ function PublicInstantFormInner() {
         )}
       </div>
 
-      {/* Trust & Leadsetu Attribution Footer */}
+      {/* Trust & DialMint Attribution Footer */}
       <div className="relative z-10 mt-5 text-center space-y-1.5">
         <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
           <Lock className="w-3.5 h-3.5 text-slate-400" />
@@ -114,7 +114,7 @@ function PublicInstantFormInner() {
         </p>
         <div className="text-[11px] font-bold text-slate-400 flex items-center justify-center gap-1">
           <Sparkles className="w-3 h-3 text-blue-500" />
-          <span>Instant Forms by Leadsetu AI CRM</span>
+          <span>Instant Forms by DialMint AI CRM</span>
         </div>
       </div>
     </div>

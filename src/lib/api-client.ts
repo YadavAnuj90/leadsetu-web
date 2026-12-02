@@ -92,7 +92,7 @@ export function getErrorMessage(err: unknown): string {
     if (Array.isArray(msg)) return msg[0];
     if (typeof msg === 'string' && msg.trim().length > 0) return msg;
     if (err.code === 'ECONNABORTED' || !err.response) {
-      return 'Cannot reach Leadsetu API server (port 3001). Please make sure the backend is running.';
+      return 'Cannot reach DialMint API server (port 3001). Please make sure the backend is running.';
     }
   }
   if (err instanceof Error) return err.message;

@@ -61,19 +61,19 @@ const GREETING_TEMPLATES = [
     id: 'executive',
     label: 'Executive Appreciation',
     text: (company: string, planName: string) =>
-      `Dear ${company} Team, thank you for choosing Leadsetu to bridge every B2B lead, deal, and GST workflow! Your ${planName} empowers your organization with AI Lead Scoring, WhatsApp Cloud Inbox & 18% GST ITC compliance. Warm regards, Team Leadsetu (New Delhi).`,
+      `Dear ${company} Team, thank you for choosing DialMint to convert every B2B lead, deal, and GST workflow into revenue! Your ${planName} empowers your organization with AI Lead Scoring, WhatsApp Cloud Inbox & 18% GST ITC compliance. Warm regards, Team DialMint (New Delhi).`,
   },
   {
     id: 'growth',
     label: 'Partner Success Welcome',
     text: (company: string, planName: string) =>
-      `Warm greetings from Leadsetu Technologies! We are honored to partner with ${company} on the ${planName}. Thank you for trusting India's B2B Revenue & GST CRM — our New Delhi engineering desk is always with you!`,
+      `Warm greetings from DialMint Technologies! We are honored to partner with ${company} on the ${planName}. Thank you for trusting India's B2B Revenue & GST CRM — our New Delhi engineering desk is always with you!`,
   },
   {
     id: 'festive',
     label: 'Founder Thank-You Note',
     text: (company: string, planName: string) =>
-      `Thank you ${company} for choosing Leadsetu (${planName})! Wishing your sales & accounts teams record conversions and smooth GST settlements all year ahead. — Anjali Yadav & Team Leadsetu, New Delhi.`,
+      `Thank you ${company} for choosing DialMint (${planName})! Wishing your sales & accounts teams record conversions and smooth GST settlements all year ahead. — Anjali Yadav & Team DialMint, New Delhi.`,
   },
 ];
 
@@ -230,7 +230,7 @@ export default function BillingSettingsPage() {
           key: order.keyId,
           amount: order.amountPaise,
           currency: order.currency,
-          name: 'Leadsetu Cloud CRM',
+          name: 'DialMint Cloud CRM',
           description: `${order.planName} (${order.billingCycle}) Subscription`,
           order_id: order.orderId,
           prefill: {
@@ -449,7 +449,7 @@ export default function BillingSettingsPage() {
         </div>
       )}
 
-      {/* Active Subscription & Leadsetu Supplier Hero */}
+      {/* Active Subscription & DialMint Supplier Hero */}
       <div
         className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-white/10"
         style={{
@@ -474,8 +474,8 @@ export default function BillingSettingsPage() {
               </span>
             </div>
             <p className="text-xs text-slate-200/90 max-w-2xl">
-              Every plan purchased from Leadsetu automatically generates an official
-              GST Tax Invoice with Leadsetu&apos;s New Delhi registered address &amp;
+              Every plan purchased from DialMint automatically generates an official
+              GST Tax Invoice with DialMint&apos;s New Delhi registered address &amp;
               welcome greeting attached permanently to{' '}
               <strong>{tenant?.name || 'your workspace profile'}</strong>.
             </p>
@@ -505,7 +505,7 @@ export default function BillingSettingsPage() {
           )}
         </div>
 
-        {/* Leadsetu Address & Buyer Profile Summary Bar */}
+        {/* DialMint Address & Buyer Profile Summary Bar */}
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-5 border-t border-white/15 text-xs">
           <div className="rounded-2xl bg-white/[0.08] border border-white/10 p-4 space-y-1">
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
@@ -514,7 +514,7 @@ export default function BillingSettingsPage() {
             </div>
             <div className="font-extrabold text-white">
               {billing?.seller.sellerCompany ||
-                'Leadsetu Technologies (Anujali Technologies Pvt. Ltd.)'}
+                'DialMint Technologies (Anujali Technologies Pvt. Ltd.)'}
             </div>
             <div className="text-slate-200/90">
               {billing?.seller.sellerAddress ||
@@ -531,7 +531,7 @@ export default function BillingSettingsPage() {
               Billed To Profile &amp; Seat Utilization
             </div>
             <div className="font-extrabold text-white">
-              {tenant?.companyName?.trim() || 'Leadsetu Workspace'} ·{' '}
+              {tenant?.companyName?.trim() || 'DialMint Workspace'} ·{' '}
               <span className="font-mono text-sky-200">
                 {tenant?.gstin || 'Update GSTIN in Settings'}
               </span>
@@ -818,7 +818,7 @@ export default function BillingSettingsPage() {
           <div>
             <h2 className="text-lg font-extrabold text-brand-navy flex items-center gap-2">
               <Zap className="w-5 h-5 text-brand-blue" />
-              Choose or Upgrade Your Leadsetu Subscription Plan
+              Choose or Upgrade Your DialMint Subscription Plan
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Only one active plan runs at a time — switching to another plan immediately replaces previous plan benefits &amp; quotas and archives a GST Tax Invoice PDF.
@@ -856,7 +856,7 @@ export default function BillingSettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-brand-navy inline-flex items-center gap-1.5">
               <HeartHandshake className="w-4 h-4 text-brand-blue" />
-              Leadsetu Welcome Greeting Printed on Attached Invoice PDF:
+              DialMint Welcome Greeting Printed on Attached Invoice PDF:
             </span>
             <div className="flex flex-wrap gap-1.5">
               {GREETING_TEMPLATES.map((tpl) => (
@@ -892,7 +892,7 @@ export default function BillingSettingsPage() {
               type="text"
               value={customGreeting}
               onChange={(e) => setCustomGreeting(e.target.value)}
-              placeholder="Write custom welcome & appreciation message to print on your Leadsetu GST Invoice PDF..."
+              placeholder="Write custom welcome & appreciation message to print on your DialMint GST Invoice PDF..."
               className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-brand-navy focus:outline-none focus:border-brand-blue"
             />
           ) : (
@@ -912,7 +912,7 @@ export default function BillingSettingsPage() {
           <div className="space-y-0.5">
             <div className="text-xs font-extrabold text-brand-navy dark:text-white inline-flex items-center gap-1.5">
               <Tag className="w-4 h-4 text-emerald-600" />
-              Have a Leadsetu Promo or Partner Coupon Code?
+              Have a DialMint Promo or Partner Coupon Code?
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
               Discounts are deducted on base plan value before 18% GST calculation.
@@ -1244,7 +1244,7 @@ export default function BillingSettingsPage() {
                 Attached Subscription GST Invoices ({invoices.length})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Every Leadsetu plan invoice is archived on your workspace profile
+                Every DialMint plan invoice is archived on your workspace profile
                 for GST audits and PDF download.
               </p>
             </div>
@@ -1274,7 +1274,7 @@ export default function BillingSettingsPage() {
               ))}
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 px-3 py-1 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5" /> Leadsetu Verified Tax Receipts
+              <ShieldCheck className="w-3.5 h-3.5" /> DialMint Verified Tax Receipts
             </span>
           </div>
         </div>
@@ -1422,7 +1422,7 @@ export default function BillingSettingsPage() {
                 <CreditCard className="w-5 h-5 text-sky-300" />
                 <div>
                   <h3 className="text-sm font-extrabold">
-                    Leadsetu × Razorpay Secure B2B Checkout
+                    DialMint × Razorpay Secure B2B Checkout
                   </h3>
                   <p className="text-[11px] text-sky-200 font-mono">
                     Order ID: {checkoutOrder.orderId}

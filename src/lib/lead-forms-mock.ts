@@ -523,7 +523,7 @@ export function createBlankFormConfig(): LeadFormConfig {
       instantWhatsappWelcome: true,
       whatsappTemplate: 'b2b_gst_proforma_instant_v2',
       fireMetaCapi: true,
-      defaultSourceTag: 'Leadsetu Instant Form',
+      defaultSourceTag: 'DialMint Instant Form',
       setuAiScoring: true,
     },
     stats: {

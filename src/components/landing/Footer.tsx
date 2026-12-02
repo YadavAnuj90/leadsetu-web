@@ -135,25 +135,28 @@ export default function Footer() {
           {/* Corporate Column */}
           <div className="col-span-2 md:col-span-6 lg:col-span-4 space-y-5">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md ring-1 ring-white/20 bg-gradient-to-br from-[#0057FF] to-[#0D1628] flex-shrink-0">
+              <div className="relative w-10 h-10 rounded-xl shadow-md ring-1 ring-emerald-400/35 bg-[#060b0f] flex-shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Leadsetu Logo"
-                  className="w-full h-full object-cover"
+                  alt="DialMint Logo"
+                  className="w-full h-full object-cover rounded-xl"
                 />
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070E1A]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-lg text-white tracking-tight">
-                    Leadsetu
+                  <span className="font-brand font-bold text-lg tracking-[-0.03em] text-white">
+                    Dial
+                    <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">
+                      Mint
+                    </span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black tracking-wide bg-gradient-to-r from-[#0057FF] to-[#2563EB] text-white">
+                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-[0.12em] uppercase border border-emerald-400/35 bg-emerald-500/10 text-emerald-300">
                     CRM
                   </span>
                 </div>
-                <span className="block text-[11px] text-sky-400/90 font-semibold mt-0.5">
-                  Bridge Every Lead to Revenue
+                <span className="block text-[11px] text-slate-400 font-medium tracking-[0.02em] mt-0.5">
+                  Mint Every Lead Into Revenue
                 </span>
               </div>
             </Link>
@@ -172,11 +175,11 @@ export default function Footer() {
               </div>
               <div className="pt-2 border-t border-white/[0.07] flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 <a
-                  href="mailto:hello@leadsetu.in"
+                  href="mailto:hello@dialmint.in"
                   className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-sky-400" />
-                  <span>hello@leadsetu.in</span>
+                  <span>hello@dialmint.in</span>
                 </a>
                 <a
                   href="tel:+918851520832"
@@ -258,14 +261,14 @@ export default function Footer() {
           className="pt-4 pb-2 text-center select-none overflow-hidden"
         >
           <div className="text-[48px] sm:text-[84px] lg:text-[108px] font-black tracking-[-0.04em] leading-none text-white/[0.028]">
-            LEADSETU TECHNOLOGIES
+            DIALMINT TECHNOLOGIES
           </div>
         </div>
 
         {/* ─── 4. Bottom Copyright Bar ────────────────────────────────── */}
         <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p className="text-center sm:text-left">
-            © {new Date().getFullYear()} Leadsetu Technologies (Anujali Technologies Pvt. Ltd.) · CIN &amp; GSTIN Compliance Ready · Built in India.
+            © {new Date().getFullYear()} DialMint Technologies (Anujali Technologies Pvt. Ltd.) · CIN &amp; GSTIN Compliance Ready · Built in India.
           </p>
 
           <div className="flex items-center gap-2 shrink-0">

@@ -88,7 +88,7 @@ export default function FieldBeatPlannerModal({
       });
       setPlan(res.response?.structured || null);
       if (!res.response?.structured) {
-        setError('Leadsetu AI Gateway returned no beat route plan.');
+        setError('DialMint AI Gateway returned no beat route plan.');
       }
     } catch (err) {
       setError(getErrorMessage(err));

@@ -175,7 +175,7 @@ export default function PoliciesMatrixSection({
       onSaved(res.config);
       setReason('');
       setConfirmPassword('');
-      setToast('Global policies, kill-switches & plan matrix enforced across Leadsetu Cloud.');
+      setToast('Global policies, kill-switches & plan matrix enforced across DialMint Cloud.');
       setTimeout(() => setToast(null), 4000);
     } catch (err) {
       setError(getErrorMessage(err));

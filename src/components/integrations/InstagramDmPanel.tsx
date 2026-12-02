@@ -147,7 +147,7 @@ export default function InstagramDmPanel() {
               Instagram DM &amp; Reel Comment-to-DM Unified Inbox
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Route Instagram DMs and Reel/Post keyword comments (&quot;price&quot;, &quot;quote&quot;, &quot;dm&quot;) straight into Leadsetu `/inbox` with CRM Lead creation and Graph API DM replies.
+              Route Instagram DMs and Reel/Post keyword comments (&quot;price&quot;, &quot;quote&quot;, &quot;dm&quot;) straight into DialMint `/inbox` with CRM Lead creation and Graph API DM replies.
             </p>
           </div>
         </div>

@@ -40,7 +40,7 @@ export default function Hero() {
 
     const derivedCompany =
       companyName.trim() ||
-      (name.trim() ? `${name.trim().split(' ')[0]}'s Workspace` : 'Leadsetu B2B Workspace');
+      (name.trim() ? `${name.trim().split(' ')[0]}'s Workspace` : 'DialMint B2B Workspace');
 
     const formattedPhone = phone.trim()
       ? phone.trim().startsWith('+')
@@ -115,7 +115,7 @@ export default function Hero() {
               <span className="font-semibold text-slate-950 dark:text-white">
                 SetuAI, Official WhatsApp Cloud &amp; GSTIN Guard
               </span>
-              , LeadSetu unifies your sales team, 18% GST billing, and support engineers in one
+              , DialMint unifies your sales team, 18% GST billing, and support engineers in one
               effortless OS — zero tool chaos.
             </p>
 
@@ -300,7 +300,7 @@ export default function Hero() {
                 <span>or sign in using</span>
                 <Link
                   href="/login"
-                  title="Sign in with existing Leadsetu account"
+                  title="Sign in with existing DialMint account"
                   className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-black text-xs text-slate-800 dark:text-white shadow-sm hover:border-[#0057FF] transition-colors"
                 >
                   G

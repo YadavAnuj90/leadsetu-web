@@ -383,7 +383,7 @@ export default function InstantFormsHubPage() {
         ctx.fillStyle = '#0F172A';
         ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(shareForm.companyName || 'Leadsetu Partner', 300, 74);
+        ctx.fillText(shareForm.companyName || 'DialMint Partner', 300, 74);
 
         ctx.fillStyle = '#475569';
         ctx.font = '600 18px system-ui, -apple-system, sans-serif';
@@ -401,7 +401,7 @@ export default function InstantFormsHubPage() {
         ctx.fillText(`Scan for Quote · /f/${shareForm.slug}`, 300, 600);
         ctx.fillStyle = '#64748B';
         ctx.font = '14px system-ui, -apple-system, sans-serif';
-        ctx.fillText('Powered by Leadsetu AI CRM', 300, 650);
+        ctx.fillText('Powered by DialMint AI CRM', 300, 650);
 
         URL.revokeObjectURL(svgUrl);
         const link = document.createElement('a');
@@ -447,7 +447,7 @@ export default function InstantFormsHubPage() {
     <p>${shareForm.subheadline || 'Scan this QR code to request your 18% GST quote instantly on WhatsApp.'}</p>
     <div class="qr-box">${svgHtml}</div>
     <div class="url">${origin}/f/${shareForm.slug}</div>
-    <div class="foot">Instant Forms · Powered by Leadsetu AI CRM</div>
+    <div class="foot">Instant Forms · Powered by DialMint AI CRM</div>
   </div>
   <script>window.onload = function(){ window.print(); };</script>
 </body>

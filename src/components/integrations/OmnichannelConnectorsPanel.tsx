@@ -328,7 +328,7 @@ export default function OmnichannelConnectorsPanel() {
 
   const backendOrigin = resolveBackendBaseUrl();
   const webOrigin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://app.leadsetu.in';
+    typeof window !== 'undefined' ? window.location.origin : 'https://app.dialmint.in';
 
   const metaUrl = `${backendOrigin}${data.endpoints.metaLeadAdsWebhookPath}`;
   const jdUrl = `${backendOrigin}${data.endpoints.justdialWebhookPath}`;
@@ -509,7 +509,7 @@ export default function OmnichannelConnectorsPanel() {
                   type="text"
                   value={metaPageName}
                   onChange={(e) => setMetaPageName(e.target.value)}
-                  placeholder="Leadsetu Electricals Official"
+                  placeholder="DialMint Electricals Official"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628]"
                 />
               </div>

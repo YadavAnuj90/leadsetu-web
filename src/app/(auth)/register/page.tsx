@@ -169,7 +169,7 @@ export default function RegisterPage() {
                     Create your free workspace
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-                    Already have a Leadsetu account?{' '}
+                    Already have a DialMint account?{' '}
                     <Link
                       href="/login"
                       className="font-bold text-[#0057FF] dark:text-sky-400 hover:underline"

@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import LegalDocumentLayout from '@/components/legal/LegalDocumentLayout';
 
 export const metadata: Metadata = {
-  title: 'DPDP & Statutory Compliance | Leadsetu CRM',
+  title: 'DPDP & Statutory Compliance | DialMint CRM',
   description:
-    'How Leadsetu aligns with India DPDP Act 2023, GST Rule-46 invoicing, Meta WhatsApp Cloud opt-in standards, and webhook verification.',
+    'How DialMint aligns with India DPDP Act 2023, GST Rule-46 invoicing, Meta WhatsApp Cloud opt-in standards, and webhook verification.',
 };
 
 export default function CompliancePage() {
@@ -19,7 +19,7 @@ export default function CompliancePage() {
           id: 'dpdp',
           title: 'Digital Personal Data Protection (DPDP) Act, 2023',
           body: [
-            'Leadsetu implements purpose limitation, strict tenant isolation at the database layer, opt-out honoring, and auditable access logs aligned with India’s DPDP Act, 2023.',
+            'DialMint implements purpose limitation, strict tenant isolation at the database layer, opt-out honoring, and auditable access logs aligned with India’s DPDP Act, 2023.',
           ],
           bullets: [
             'Consent & OTP Verification: Public Instant Forms support 4-digit WhatsApp OTP verification prior to CRM ingestion.',

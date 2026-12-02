@@ -137,7 +137,7 @@ export default function Navbar() {
 
   const activeAiResponse =
     customQuery.trim().length > 3
-      ? `SetuAI Analysis for "${customQuery.trim()}": Leadsetu routes this across WhatsApp Cloud API, qualifies buyer intent via SetuAI Neural Core, generates a 18% GST Proforma Quote, and logs complete activity in your Audit Shield.`
+      ? `SetuAI Analysis for "${customQuery.trim()}": DialMint routes this across WhatsApp Cloud API, qualifies buyer intent via SetuAI Neural Core, generates a 18% GST Proforma Quote, and logs complete activity in your Audit Shield.`
       : aiQuickPrompts[selectedPromptIdx].answer;
 
   return (
@@ -162,30 +162,33 @@ export default function Navbar() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-3">
-              {/* Brand Mark (Infinity Bridge CRM emblem + Leadsetu CRM) */}
+              {/* Brand Mark (DialMint Neural Emblem + DialMint CRM) */}
               <Link
                 href="/"
                 className="flex items-center gap-2.5 group shrink-0 whitespace-nowrap"
               >
-                <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-[#0057FF]/15 ring-1 ring-[#0057FF]/30 bg-gradient-to-br from-[#0057FF] to-[#0D1628] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                <div className="relative w-9 h-9 rounded-xl shadow-md shadow-emerald-500/20 ring-1 ring-emerald-400/35 bg-[#060b0f] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                   <img
                     src="/logo.png"
-                    alt="Leadsetu Logo"
-                    className="w-full h-full object-cover"
+                    alt="DialMint Logo"
+                    className="w-full h-full object-cover rounded-xl"
                   />
                   <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#070E1C]" />
                 </div>
                 <div className="flex flex-col leading-none">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
-                      Leadsetu
+                    <span className="font-brand text-[16px] sm:text-[17px] font-bold tracking-[-0.03em] text-slate-900 dark:text-white">
+                      Dial
+                      <span className="bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-300 bg-clip-text text-transparent">
+                        Mint
+                      </span>
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-md text-[11px] font-black tracking-wide bg-gradient-to-r from-[#0057FF] to-[#2563EB] text-white shadow-sm">
+                    <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-[0.12em] uppercase border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                       CRM
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-sky-400/90 tracking-wide mt-0.5 hidden xl:block">
-                    Bridge Every Lead to Revenue
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-[0.02em] mt-1 hidden xl:block">
+                    Mint Every Lead Into Revenue
                   </span>
                 </div>
               </Link>
@@ -219,7 +222,7 @@ export default function Navbar() {
                       <div className="bg-white dark:bg-[#0D1628] rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
                         <div className="px-3 py-1.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Leadsetu 360° AI Revenue Suite
+                            DialMint 360° AI Revenue Suite
                           </span>
                           <span className="text-[11px] font-bold text-[#0057FF] dark:text-sky-400">
                             Noida · New Delhi · Gurugram · Pan-India

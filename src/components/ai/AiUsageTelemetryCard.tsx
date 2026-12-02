@@ -68,7 +68,7 @@ export default function AiUsageTelemetryCard() {
       setTopups(res.data || []);
       setReqNote('');
       setReqMsg(
-        `Submitted +${reqQty.toLocaleString('en-IN')} ${reqResource.toUpperCase()} top-up request to Leadsetu Super Admin.`,
+        `Submitted +${reqQty.toLocaleString('en-IN')} ${reqResource.toUpperCase()} top-up request to DialMint Super Admin.`,
       );
     } catch (err) {
       setReqErr(getErrorMessage(err));
@@ -107,7 +107,7 @@ export default function AiUsageTelemetryCard() {
           </div>
           <div>
             <h2 className="text-base font-extrabold text-brand-navy">
-              Leadsetu AI Gateway &amp; Token Budget Telemetry
+              DialMint AI Gateway &amp; Token Budget Telemetry
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Live connection status, active SetuAI Neural Core, and workspace token usage caps.
@@ -311,7 +311,7 @@ export default function AiUsageTelemetryCard() {
                 <span>Request AI or WhatsApp Balance Top-Up from Super Admin</span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Need extra monthly AI calls or WhatsApp capacity? Submit a 1-click request to Leadsetu HQ.
+                Need extra monthly AI calls or WhatsApp capacity? Submit a 1-click request to DialMint HQ.
               </p>
             </div>
           </div>

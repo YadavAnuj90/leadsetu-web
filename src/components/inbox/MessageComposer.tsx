@@ -520,7 +520,7 @@ export default function MessageComposer({
             <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="w-3.5 h-3.5" />
               {waCloudConfig?.connectionMode === 'leadsetu_managed'
-                ? `Leadsetu WhatsApp Gateway (${waCloudConfig?.verifiedPhoneNumber || waCloudConfig?.managedDisplayNumber || 'Live'})`
+                ? `DialMint WhatsApp Gateway (${waCloudConfig?.verifiedPhoneNumber || waCloudConfig?.managedDisplayNumber || 'Live'})`
                 : `WhatsApp Business Live (${waCloudConfig?.verifiedPhoneNumber || waCloudConfig?.phoneNumberId})`}
             </span>
           ) : (

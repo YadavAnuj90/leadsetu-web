@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Space_Grotesk } from 'next/font/google';
 import AuthUxOverlays from '@/components/shared/AuthUxOverlays';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-brand',
+});
 
 export const metadata: Metadata = {
-  title: 'Leadsetu — Bridge Every Lead to Revenue',
+  title: 'DialMint — Mint Every Lead Into Revenue',
   description:
     "India's AI-powered B2B CRM for SMEs. Capture, qualify, and close leads 3x faster with WhatsApp integration and smart pipelines.",
   keywords: [
@@ -22,7 +27,7 @@ export const metadata: Metadata = {
     apple: '/logo.png',
   },
   openGraph: {
-    title: 'Leadsetu — Bridge Every Lead to Revenue',
+    title: 'DialMint — Mint Every Lead Into Revenue',
     description: "India's AI-powered B2B CRM for SMEs.",
     type: 'website',
     locale: 'en_IN',
@@ -54,7 +59,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
