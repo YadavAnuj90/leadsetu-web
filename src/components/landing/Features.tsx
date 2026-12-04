@@ -36,6 +36,7 @@ import {
   Lock,
   Compass,
   Pause,
+  PhoneCall,
   Play,
 } from 'lucide-react';
 
@@ -253,15 +254,15 @@ const departmentWorkspaces: DepartmentWorkspace[] = [
     ],
     featuresList: [
       'Visual 5-Stage Kanban Board',
+      'Progressive Auto-Dialer & RNR Retries',
       'SetuAI Buyer Intent Score (1–100)',
       '1-Click Deal to GST Proforma Quote',
-      'Weighted INR Territory Forecast',
     ],
     sidebarModules: [
       'Kanban Deal Pipeline',
+      'Progressive Auto-Dialer',
       'SetuAI Lead Queue',
       'Proforma Quotes (CPQ)',
-      'Monthly Target Tracker',
     ],
     kpis: [
       { label: 'Active Pipeline', value: '₹60.5L', delta: '+18% this week' },
@@ -485,28 +486,28 @@ const departmentWorkspaces: DepartmentWorkspace[] = [
     scopeLabel: 'Meta Cloud API',
     primaryCta: 'Launch Blast',
     views: [
-      'Completed Blasts',
-      'Hinglish Templates',
-      'IndiaMART Drips',
-      'Hot Score Segments',
+      'Live Batch Blasts',
+      'Meta Templates + PDF',
+      'Trade-Fair CSV Lists',
+      'Scheduled (IST Guard)',
       'Revenue Attributed',
     ],
     featuresList: [
-      'Green-Tick Official WhatsApp Broadcasts',
-      'AI Score & City Audience Segmentation',
-      'Blue-Tick Read & Reply Funnel Tracking',
-      'INR Revenue Attributed Per Campaign',
+      'Live Meta Template Picker & {{1}} Variable Mapper',
+      'Trade-Fair CSV / Excel Upload (+91 Cleanup & Lead Save)',
+      'Image / PDF Catalogue Headers + Live Handset Preview',
+      'Cron Scheduling, IST Quiet Hours & 24h Frequency Cap',
     ],
     sidebarModules: [
       'WhatsApp Broadcast Studio',
-      'Hinglish Template Builder',
-      'IndiaMART / Meta Sync',
-      'Campaign ROI Analytics',
+      'CSV / Excel Audience Loader',
+      'Meta Approved Templates',
+      'Retry Failed & Non-Responders',
     ],
     kpis: [
-      { label: 'Delivery Rate', value: '96.2%', delta: 'Zero-Ban API' },
-      { label: 'Blue-Tick Read', value: '78.4%', delta: '+24% Replies' },
-      { label: 'Attributed Rev', value: '₹19.7L', delta: 'Q4 Blasts' },
+      { label: 'Delivery Rate', value: '96.2%', delta: 'Batch Paced' },
+      { label: 'Blue-Tick Read', value: '78.4%', delta: '24h Anti-Spam Cap' },
+      { label: 'Attributed Rev', value: '₹19.7L', delta: 'Q4 + Expo CSV' },
     ],
     col1: 'Broadcast Campaign',
     col2: 'Attributed Rev',
@@ -542,13 +543,13 @@ const departmentWorkspaces: DepartmentWorkspace[] = [
         closingDate: 'WhatsApp Cloud',
       },
       {
-        datePill: 'SCHED',
+        datePill: 'CSV +91',
         dateColor: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
-        title: 'GST Verified Buyers — Year-End AMC Drive',
-        amount: '128 Buyers',
-        stage: 'Scheduled',
+        title: 'Elecrama Expo CSV Upload — 420 Buyers (+91 Cleaned)',
+        amount: '420 Saved Leads',
+        stage: 'Est. ₹369 · Scheduled',
         stageColor: 'bg-amber-500 text-white',
-        closingDate: 'Nov 15, 11 AM',
+        closingDate: '9:30 AM IST',
       },
     ],
   },
@@ -959,16 +960,31 @@ const interactiveTabs = [
   {
     id: 'whatsapp-campaigns',
     label: 'WhatsApp Broadcasts',
-    badge: 'Official Meta API',
+    badge: 'Meta API + CSV Upload',
     icon: Send,
     color: '#059669',
-    headline: 'Blast green-tick Hinglish catalogues & offers with zero ban risk',
+    headline: 'Meta Templates, PDF Catalogues & Trade-Fair CSV Blasts in 1 Studio',
     summary:
-      'Segment your workspace database by AI Score (Hot 75+), City, or IndiaMART source and dispatch approved WhatsApp Cloud templates.',
+      'Pull approved Meta templates with {{1}}/{{2}} variable mapping, attach PDF brochures, or upload Trade-Fair CSV/Excel lists with automatic +91 cleanup — backed by scheduled cron queues, IST quiet hours (9 AM–9 PM), 24h anti-spam caps, and 1-click Send Test.',
     bullets: [
-      'Live buyer smartphone preview with {{name}} & {{company}}',
-      'Real-time Sent, Delivered, Blue-Tick Read & Reply funnel',
-      'Tracks exact INR pipeline revenue attributed per blast',
+      'Trade-Fair .CSV/.XLSX upload with auto-mapping, +91 cleanup & Lead capture',
+      'Live Meta Template picker, Image/PDF header & buyer handset preview',
+      'Throttled background batches, pre-blast INR cost preview & Retry Failed',
+    ],
+  },
+  {
+    id: 'progressive-dialer',
+    label: 'Progressive Dialer',
+    badge: 'Zero-Click Auto-Dial',
+    icon: PhoneCall,
+    color: '#0284C7',
+    headline: '2× Calling Velocity with Auto-Dial Countdown, Team Locks & 1–6 Hotkeys',
+    summary:
+      'Start a Progressive Session once — DialMint claims each lead atomically so teammates never collide, runs configurable 3s/5s/10s pacing countdowns, routes via DialMint Built-In Cloud Voice, WhatsApp Voice, or SIM tel:, and triggers smart RNR retries.',
+    bullets: [
+      'Auto-dial countdown with Pause/Break & atomic 5-min multi-rep locks',
+      'Built-In Transport: DialMint Cloud Voice → WA Voice → SIM (zero setup)',
+      '1–6 hotkey dispositions, Dials/hr Pacing HUD & RNR #2 Auto-WhatsApp',
     ],
   },
   {
@@ -1049,16 +1065,16 @@ const features = [
   },
   {
     icon: Send,
-    badge: 'Official Meta Cloud',
+    badge: 'Meta Cloud + CSV',
     metric: '96% Delivery Rate',
-    title: 'WhatsApp Broadcast Campaigns',
+    title: 'WhatsApp Broadcast Studio',
     description:
-      'Blast green-tick price lists, festival offers, and AMC reminders to segmented B2B buyer lists with live handset preview.',
+      'Pull Meta templates with PDF headers, upload Trade-Fair CSV/Excel lists (+91 cleanup), enforce 9 AM–9 PM IST quiet hours & 24h caps, Send Test, and Retry Failed.',
     accent: '#059669',
     highlights: [
-      'Dynamic CRM audience segments',
-      'Blue-tick read & reply tracking',
-      'Attributed INR revenue per blast',
+      'Meta Templates + PDF Header',
+      'CSV/Excel +91 Lead Capture',
+      '24h Cap, Cost Preview & Cron',
     ],
   },
   {
@@ -1148,14 +1164,14 @@ const features = [
 ];
 
 const integrations = [
-  { name: 'WhatsApp Cloud & Bot', category: 'Buttons, Lists & Calling', dot: 'bg-emerald-500' },
+  { name: 'WhatsApp Broadcasts', category: 'Meta Templates & CSV Lists', dot: 'bg-emerald-500' },
+  { name: 'Progressive Dialer', category: 'Built-In Cloud, WA & SIM', dot: 'bg-sky-500' },
+  { name: 'DialMint Cloud Voice', category: 'Zero-Setup Built-In Calling', dot: 'bg-cyan-500' },
   { name: 'IndiaMART & Justdial', category: 'Instant Marketplace Sync', dot: 'bg-rose-500' },
-  { name: 'Instant Forms & Booking', category: 'OTP /f & /book Slots', dot: 'bg-orange-500' },
   { name: 'Meta Lead Ads & CAPI', category: 'CTWA & Purchase ROAS', dot: 'bg-blue-500' },
-  { name: 'Universal Webhooks', category: 'HTTPS GET/POST Upsert', dot: 'bg-amber-500' },
+  { name: 'Instant Forms & Booking', category: 'OTP /f & /book Slots', dot: 'bg-orange-500' },
   { name: 'Razorpay & UPI Pay', category: 'WhatsApp CTA + Auto-Paid', dot: 'bg-indigo-500' },
   { name: 'Rule-46 GST & Tally', category: 'CGST/IGST & GSTR-1 CSV', dot: 'bg-teal-500' },
-  { name: 'SetuAI Neural Core', category: '24×7 Hinglish Concierge', dot: 'bg-violet-500' },
 ];
 
 // ─── SECTION A COMPONENT: CONTINUOUS 360° AUTO-ROTATING LIGHT FOCUS ORBIT ────
@@ -2174,37 +2190,104 @@ export default function Features() {
                       )}
 
                       {activeTab.id === 'whatsapp-campaigns' && (
-                        <div className="space-y-4 text-xs">
+                        <div className="space-y-3.5 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px]">
+                            <span className="font-bold text-amber-300">
+                              CSV Upload: 420 +91 Cleaned · 12 DND · 6 24h-Cap
+                            </span>
+                            <span className="font-mono font-bold text-indigo-300">
+                              Est. Meta Cost: ~₹353
+                            </span>
+                          </div>
+
                           <div className="p-4 rounded-2xl bg-[#075E54]/40 border border-emerald-500/30 space-y-2">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-bold text-emerald-300 flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> DialMint Verified Business (Green-Tick)
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Meta Template + PDF Catalogue
                               </span>
                               <span className="font-mono text-[11px] text-emerald-200">
-                                Template: ncr_industrial_pricelist_v2
+                                ncr_pricelist_v2 · Q4-Catalog.pdf
                               </span>
                             </div>
                             <p className="text-slate-100 bg-black/25 p-3 rounded-xl">
-                              &ldquo;Namaste Rajesh Sharma ji 👋, RS Electricals Pvt. Ltd. ke liye humara updated Q4 Factory Price List &amp; 18% GST Catalogue ready hai from Noida Electronic City!&rdquo;
+                              &ldquo;Namaste Rajesh Sharma ji 👋, RS Electricals Pvt. Ltd. ke liye humara updated Q4 Factory Price List &amp; 18% GST Catalogue ready hai!&rdquo;
                             </p>
                           </div>
 
                           <div className="grid grid-cols-4 gap-2.5 text-center">
                             <div className="p-2.5 rounded-xl bg-white/5">
-                              <div className="text-slate-400 text-[10px]">Audience</div>
-                              <div className="font-extrabold text-sm text-white">340</div>
+                              <div className="text-slate-400 text-[10px]">Batch Queue</div>
+                              <div className="font-extrabold text-sm text-white">402 Sent</div>
                             </div>
                             <div className="p-2.5 rounded-xl bg-white/5">
                               <div className="text-slate-400 text-[10px]">Delivered</div>
                               <div className="font-extrabold text-sm text-emerald-400">96%</div>
                             </div>
                             <div className="p-2.5 rounded-xl bg-white/5">
-                              <div className="text-slate-400 text-[10px]">Blue-Tick Read</div>
-                              <div className="font-extrabold text-sm text-brand-sky">78%</div>
+                              <div className="text-slate-400 text-[10px]">IST Guard</div>
+                              <div className="font-extrabold text-sm text-brand-sky">9AM–9PM</div>
                             </div>
                             <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
                               <div className="text-emerald-300 text-[10px]">Revenue</div>
                               <div className="font-extrabold text-sm text-emerald-300">₹8.4L</div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {activeTab.id === 'progressive-dialer' && (
+                        <div className="space-y-3.5 text-xs">
+                          <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-extrabold text-emerald-200 flex items-center gap-1.5">
+                              <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
+                              Auto-dialing Rajesh Sharma (+91 98112 34567) in 3s...
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 font-bold text-[10px]">
+                              Claimed · Multi-Rep Lock
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2.5 text-center">
+                            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                              <div className="text-slate-400 text-[10px]">Session Pace</div>
+                              <div className="font-mono font-extrabold text-sm text-emerald-400">
+                                42 / hr
+                              </div>
+                            </div>
+                            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                              <div className="text-slate-400 text-[10px]">Connect Rate</div>
+                              <div className="font-mono font-extrabold text-sm text-sky-300">
+                                38% (14/37)
+                              </div>
+                            </div>
+                            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                              <div className="text-slate-400 text-[10px]">Active Transport</div>
+                              <div className="font-bold text-[11px] text-white mt-0.5">
+                                Bridge → WA → SIM
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                              1-Tap Keyboard Hotkey Dispositions (Auto-Advances Next Call)
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                '[1] Interested · AI 85',
+                                '[2] RNR #1 (+2h Retry)',
+                                '[3] Busy',
+                                '[4] Callback',
+                                '[5] Not Interested',
+                                '[6] DND Block',
+                              ].map((pill) => (
+                                <span
+                                  key={pill}
+                                  className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200"
+                                >
+                                  {pill}
+                                </span>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -2517,7 +2600,7 @@ export default function Features() {
                     {idx === 0 && (
                       <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5">
                         <div className="flex justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                          <span>Meta Green-Tick Delivery</span>
+                          <span>Meta Templates + CSV +91 Ready</span>
                           <span>96%</span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-emerald-950/20 dark:bg-white/10 overflow-hidden">
@@ -2548,6 +2631,71 @@ export default function Features() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Row 2.5: Progressive Auto-Dialer & Cloud Telephony Flagship Spotlight */}
+            <div className="rounded-[28px] p-7 sm:p-8 border border-sky-200/90 dark:border-sky-500/30 bg-gradient-to-br from-[#F4F9FF] via-white to-[#EDF5FF] dark:from-[#0C1A30] dark:via-[#0A1324] dark:to-[#08101C] shadow-sm hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7 space-y-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/35 text-sky-600 dark:text-sky-300 flex items-center justify-center">
+                    <PhoneCall className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    Built-In Progressive Auto-Dialer &amp; Cloud Voice
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                    2× Calling Velocity
+                  </span>
+                </div>
+
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+                  Zero-Click Progressive Calling with Multi-Rep Claim Locks &amp; Smart RNR Retries
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Click <strong>Start Progressive Session</strong> once — DialMint locks the active buyer for your agent, runs a configurable 3s/5s/10s wrap-up countdown, auto-routes over <strong>WhatsApp Voice, SIM (tel:)</strong>, or DialMint&apos;s <strong>Built-In Cloud Voice</strong>, and logs 1–6 hotkey dispositions with automated RNR #1 (+2h) &amp; RNR #2 WhatsApp nudges.
+                </p>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {[
+                    'Auto-Dial Countdown & Pause/Break',
+                    'Atomic 5-Min Team Claim Locks',
+                    'Zero 3rd-Party Telecom Setup',
+                    'Dials/hr Session Pacing HUD',
+                  ].map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-sky-500" />
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 rounded-2xl bg-[#0B1320] text-white border border-slate-800 p-4 space-y-3 text-xs shadow-lg">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    Progressive Session Active
+                  </span>
+                  <span className="font-mono text-[11px] text-sky-300">Pace: 42 dials/hr</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <div className="text-[10px] text-slate-400">Source Filter</div>
+                    <div className="font-bold text-white mt-0.5">IndiaMART · Hot 70+</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <div className="text-[10px] text-slate-400">Transport Priority</div>
+                    <div className="font-bold text-emerald-300 mt-0.5">DialMint Voice → WA → SIM</div>
+                  </div>
+                </div>
+                <div className="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-between font-bold text-[11px]">
+                  <span className="text-sky-200">Press 1–6 to Dispose · Space Pause</span>
+                  <span className="text-emerald-300">Next call: 3s</span>
+                </div>
+              </div>
             </div>
 
             {/* Row 3: Enterprise Core Infrastructure Quartet (Sleek Horizontal 2×2 Tiles) */}

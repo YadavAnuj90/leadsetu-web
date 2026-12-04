@@ -33,6 +33,7 @@ export type LeadSource =
   | 'google_ads'
   | 'website'
   | 'referral'
+  | 'csv_broadcast'
   | 'manual';
 
 export interface MetaLeadData {
@@ -242,6 +243,10 @@ export interface Deal {
   aiReasons?: string[];
   aiScoredAt?: string;
   activities: DealActivity[];
+  staleDays?: number;
+  isRotten?: boolean;
+  isPastExpectedClose?: boolean;
+  lastActivityAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -272,6 +277,15 @@ export interface DealAiAnalysisResponse {
   model: string;
 }
 
+export interface DealMonthlyForecastBucket {
+  monthKey: string;
+  label: string;
+  rawValue: number;
+  weightedValue: number;
+  dealCount: number;
+  rottenCount: number;
+}
+
 export interface DealsStats {
   totalDeals: number;
   openCount: number;
@@ -279,6 +293,11 @@ export interface DealsStats {
   openPipelineValue: number;
   weightedForecast: number;
   wonRevenue: number;
+  rottenCount?: number;
+  rottenValue?: number;
+  commitForecast?: number;
+  bestCaseForecast?: number;
+  monthlyForecast?: DealMonthlyForecastBucket[];
 }
 
 export interface CreateDealPayload {
@@ -481,6 +500,12 @@ export interface Task {
   relatedName: string;
   relatedCompany: string;
   relatedPhone: string;
+  leadId?: string;
+  dealId?: string;
+  recurrence?: 'none' | 'daily' | 'weekly' | 'monthly';
+  isOverdue?: boolean;
+  isDueToday?: boolean;
+  daysOverdue?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -798,8 +823,24 @@ export interface Message {
     invoiceId?: string;
     invoiceNumber?: string;
   };
+  isInternalWhisper?: boolean;
+  mentions?: Array<{ userId?: string; name: string }>;
+  transcript?: string;
   statusUpdatedAt?: string;
   createdAt: string;
+}
+
+export interface InboxPresenceViewer {
+  userId: string;
+  name: string;
+  isTyping: boolean;
+}
+
+export interface InboxMentionCandidate {
+  id: string;
+  name: string;
+  role: string;
+  handle: string;
 }
 
 export interface AiSalesAgentPolicy {
@@ -893,6 +934,7 @@ export interface AuthUser {
   phone?: string;
   role: 'super_admin' | 'owner' | 'admin' | 'manager' | 'agent' | 'support';
   departmentPreset?: string;
+  jobRoleLabel?: string;
   permissions?: string[];
   featureAccess?: Partial<Record<UserFeatureKey, boolean>>;
   territory?: string;
@@ -932,7 +974,13 @@ export interface TenantInfo {
   slug: string;
   plan: 'starter' | 'growth' | 'enterprise';
   status: 'trial' | 'active' | 'suspended';
+  hasPaidPlan?: boolean;
+  isTrialSandbox?: boolean;
+  isTrialActive?: boolean;
+  requiresPayment?: boolean;
   businessMode?: WorkspaceBusinessMode;
+  teamSize?: string;
+  onboardingCompleted?: boolean;
   hiddenNavModules?: string[];
   city?: string;
   gstin?: string;
@@ -1452,7 +1500,15 @@ export type CampaignSegment =
   | 'gst_customers'
   | 'b2b_accounts'
   | 'b2c_consumers'
-  | 'delivered_customers';
+  | 'delivered_customers'
+  | 'csv_upload';
+
+export interface CsvBroadcastRecipient {
+  name?: string;
+  phone: string;
+  company?: string;
+  city?: string;
+}
 
 export type CampaignStatus = 'completed' | 'running' | 'scheduled' | 'draft';
 
@@ -1462,6 +1518,14 @@ export interface CampaignSegmentFilters {
   leadStatus?: string;
   minAiScore?: number;
   excludeDnd?: boolean;
+  frequencyCapHours?: number;
+}
+
+export interface CampaignAttachment {
+  type: 'image' | 'document';
+  url: string;
+  filename?: string;
+  mimeType?: string;
 }
 
 export interface CampaignRecipientEntry {
@@ -1494,6 +1558,8 @@ export interface Campaign {
   channel: 'whatsapp_cloud' | 'whatsapp_ai_drip';
   targetSegment: CampaignSegment;
   segmentFilters?: CampaignSegmentFilters;
+  saveCsvToLeads?: boolean;
+  savedLeadsCount?: number;
   parentCampaignId?: string;
   messageBody: string;
   ctaLabel: string;
@@ -1513,6 +1579,16 @@ export interface Campaign {
   attributedRevenue: number;
   status: CampaignStatus;
   scheduledFor: string;
+  scheduledAtIso?: string;
+  metaLanguageCode?: string;
+  templateBodyParams?: string[];
+  attachment?: CampaignAttachment | null;
+  enforceQuietHours?: boolean;
+  frequencyCapHours?: number;
+  skippedFrequencyCapCount?: number;
+  processedCount?: number;
+  startedAt?: string;
+  completedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -1539,12 +1615,20 @@ export interface CreateCampaignPayload {
   channel?: 'whatsapp_cloud' | 'whatsapp_ai_drip';
   targetSegment?: CampaignSegment;
   segmentFilters?: CampaignSegmentFilters;
+  csvRecipients?: CsvBroadcastRecipient[];
+  saveCsvToLeads?: boolean;
   parentCampaignId?: string;
   messageBody: string;
   ctaLabel?: string;
   audienceCount?: number;
   status?: CampaignStatus;
   scheduledFor?: string;
+  scheduledAtIso?: string;
+  metaLanguageCode?: string;
+  templateBodyParams?: string[];
+  attachment?: CampaignAttachment;
+  enforceQuietHours?: boolean;
+  frequencyCapHours?: number;
   attributedRevenue?: number;
 }
 

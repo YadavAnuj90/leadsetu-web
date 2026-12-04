@@ -404,15 +404,21 @@ export default function DashboardPage() {
             ) : (
               <div className="space-y-3">
                 {stageFunnel.map((st) => {
-                  const pct = Math.max(
-                    8,
-                    Math.round(((Number(st.value) || 0) / maxStageVal) * 100),
-                  );
+                  const stageVal = Number(st.value) || 0;
+                  const pct =
+                    stageVal > 0
+                      ? Math.max(4, Math.round((stageVal / maxStageVal) * 100))
+                      : 0;
                   return (
                     <div key={st.stage} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-brand-navy dark:text-slate-200 capitalize">
-                          {st.label}{' '}
+                        <span className="font-bold text-brand-navy dark:text-slate-200 capitalize inline-flex items-center gap-1.5">
+                          <span>{st.label}</span>
+                          {typeof st.winProbability === 'number' && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400 normal-case">
+                              {st.winProbability}% win prob
+                            </span>
+                          )}
                           <span className="text-slate-400 font-semibold">
                             ({st.count})
                           </span>

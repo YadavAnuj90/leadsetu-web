@@ -17,6 +17,11 @@ const defaultStats: DealsStats = {
   openPipelineValue: 0,
   weightedForecast: 0,
   wonRevenue: 0,
+  rottenCount: 0,
+  rottenValue: 0,
+  commitForecast: 0,
+  bestCaseForecast: 0,
+  monthlyForecast: [],
 };
 
 export function useDeals(initialSearch = '', initialPipelineId = 'all') {

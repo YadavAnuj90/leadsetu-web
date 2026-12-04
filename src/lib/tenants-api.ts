@@ -165,12 +165,32 @@ export interface BillingCheckoutOrderResponse {
 
 export type TopupPackId =
   | 'ai_1000'
-  | 'ai_5000'
+  | 'ai_3500'
+  | 'ai_10000'
   | 'wa_2500'
   | 'wa_10000'
   | 'wa_call_500'
   | 'wa_call_2000'
   | 'storage_5gb';
+
+export interface AiControlPolicy {
+  manualAiButtonsEnabled: boolean;
+  autoTranscribeVoiceNotes: boolean;
+  autoSummarizeInbound: boolean;
+  autoAiAutopilot: boolean;
+  autoPauseReserveCoins: number;
+  perRepDailyCoinLimit: number;
+}
+
+export interface AiCoinLedgerEntry {
+  id: string;
+  action: string;
+  coins: number;
+  source: 'plan' | 'wallet' | 'topup' | 'grant';
+  detail?: string;
+  userId?: string;
+  createdAt: string;
+}
 
 export interface TopupPackSpec {
   id: TopupPackId;
@@ -221,11 +241,16 @@ export interface BillingUsageDashboardResponse {
     limit: number;
     baseIncluded: number;
     addonBalance: number;
+    planCoinsRemaining?: number;
+    walletCoinsRemaining?: number;
     remaining: number;
     pct: number;
     estimatedCostInr: number;
     lastMeterResetAt: string;
     alertLevel: 'ok' | 'warning' | 'exceeded';
+    aiControlPolicy?: AiControlPolicy;
+    aiCoinLedger?: AiCoinLedgerEntry[];
+    coinWeights?: Record<string, number>;
   };
   whatsapp: {
     used: number;
@@ -453,5 +478,15 @@ export async function createTopupRequestApi(payload: {
   data: WorkspaceTopupRequestItem[];
 }> {
   const { data } = await apiClient.post('/tenants/me/topup-requests', payload);
+  return data;
+}
+
+export async function updateAiControlPolicyApi(
+  payload: Partial<AiControlPolicy>,
+): Promise<AiControlPolicy> {
+  const { data } = await apiClient.patch<AiControlPolicy>(
+    '/billing/ai-policy',
+    payload,
+  );
   return data;
 }

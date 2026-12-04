@@ -202,7 +202,7 @@ export default function HowItWorks() {
             href="/register"
             className="btn-primary-brand inline-flex items-center gap-2.5 px-8 py-4 rounded-xl font-semibold text-white text-base transition-all duration-200 hover:-translate-y-0.5"
           >
-            <span>Start Your Free 14-Day Trial</span>
+            <span>Start Your 12-Day Free Sandbox</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

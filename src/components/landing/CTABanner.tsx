@@ -43,8 +43,8 @@ export default function CTABanner() {
           </h2>
 
           <p className="text-slate-300 text-base sm:text-lg mb-9 max-w-2xl mx-auto leading-relaxed">
-            Go live with OTP Instant Forms, Multi-Step WhatsApp Bot Flows, Meta CAPI attribution,
-            and 18% GST billing with Razorpay &amp; UPI auto-reconciliation — free for 14 days.
+            Go live with DialMint&apos;s Built-In Progressive Auto-Dialer (SIM, WhatsApp Voice &amp; DialMint Cloud Voice),
+            CSV &amp; Meta Template WhatsApp Broadcasts, and 18% GST billing with Razorpay auto-reconciliation.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -52,7 +52,7 @@ export default function CTABanner() {
               href="/signup"
               className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-extrabold text-white text-sm sm:text-base bg-gradient-to-r from-[#0057FF] to-[#2563EB] hover:from-[#0046D5] hover:to-[#1D4ED8] shadow-lg shadow-[#0057FF]/30 transition-all duration-200 hover:-translate-y-0.5"
             >
-              <span>Start 14-Day Free Trial</span>
+              <span>Start 12-Day Free Sandbox</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
 
@@ -67,7 +67,7 @@ export default function CTABanner() {
 
           <div className="mt-8 pt-7 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-300 font-medium">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 14-day full-feature trial
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 12-day Core CRM sandbox + 25 AI Coins
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" /> No credit card needed

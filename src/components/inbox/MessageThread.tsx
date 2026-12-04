@@ -11,11 +11,13 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  Eye,
   FileText,
   GitBranch,
   Image as ImageIcon,
   Link2,
   Loader2,
+  Lock,
   Mic,
   PackageSearch,
   PauseCircle,
@@ -33,6 +35,7 @@ import {
 import { buildWhatsAppMeUrl } from '@/lib/whatsapp-templates';
 import type {
   Conversation,
+  InboxPresenceViewer,
   LinkedCrmEntityType,
   WhatsappCallLogItem,
   WhatsappCallPermissionState,
@@ -41,6 +44,9 @@ import type {
 
 interface MessageThreadProps {
   conversation: Conversation;
+  otherViewers?: InboxPresenceViewer[];
+  transcribingMessageId?: string | null;
+  onTranscribeAudio?: (messageId: string) => void;
   onBackToList?: () => void;
   onToggleStatus: (id: string, nextStatus: 'open' | 'resolved') => void;
   onOpenLinkModal: () => void;
@@ -76,6 +82,9 @@ function getEntityHref(type?: LinkedCrmEntityType, id?: string): string {
 
 export default function MessageThread({
   conversation,
+  otherViewers = [],
+  transcribingMessageId = null,
+  onTranscribeAudio,
   onBackToList,
   onToggleStatus,
   onOpenLinkModal,
@@ -624,6 +633,28 @@ export default function MessageThread({
         <WhatsappCallLogsStrip logs={whatsappCallLogs} />
       )}
 
+      {/* Live Teammate Collision Shield Bar */}
+      {otherViewers.length > 0 && (
+        <div className="px-4 sm:px-6 py-1.5 bg-amber-50/90 dark:bg-amber-950/40 border-b border-amber-200/80 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+            </span>
+            <Eye className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0" />
+            <span>
+              {otherViewers
+                .map((v) => (v.isTyping ? `${v.name} (typing...)` : v.name))
+                .join(', ')}{' '}
+              {otherViewers.length === 1 ? 'is' : 'are'} active in this thread
+            </span>
+          </div>
+          <span className="text-[10px] uppercase tracking-wider font-extrabold text-amber-700 dark:text-amber-300">
+            Collision Shield Active
+          </span>
+        </div>
+      )}
+
       {/* Messages Scroll Area */}
       <div className="flex-1 p-3 sm:p-6 overflow-y-auto space-y-3 sm:space-y-4">
         {(conversation.messages || []).length === 0 ? (
@@ -639,6 +670,41 @@ export default function MessageThread({
                   content={msg.content}
                   createdAt={msg.createdAt}
                 />
+              );
+            }
+
+            if (msg.isInternalWhisper) {
+              return (
+                <div key={msg.id} className="flex flex-col items-end">
+                  <div className="max-w-[90%] sm:max-w-lg rounded-2xl rounded-tr-sm px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm leading-relaxed shadow-sm break-words bg-amber-50 text-amber-950 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-100 dark:border-amber-500/40">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1 flex flex-wrap items-center gap-1.5">
+                      <Lock className="w-3 h-3 shrink-0" />
+                      <span>Internal Team Whisper · Hidden from Buyer</span>
+                      <span className="opacity-70 normal-case font-semibold">
+                        by {msg.senderName}
+                      </span>
+                    </div>
+                    <div className="whitespace-pre-line">{msg.content}</div>
+                    {msg.mentions && msg.mentions.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {msg.mentions.map((m, idx) => (
+                          <span
+                            key={`${m.name}-${idx}`}
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/80 text-amber-900 dark:bg-amber-500/25 dark:text-amber-200"
+                          >
+                            @{m.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="text-[10px] mt-1.5 text-right text-amber-700/80 dark:text-amber-300/75">
+                      {new Date(msg.createdAt).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                  </div>
+                </div>
               );
             }
 
@@ -730,14 +796,53 @@ export default function MessageThread({
                               <span>{msg.attachment.filename || 'Voice Note'}</span>
                             </div>
                           )}
-                          {onOpenVoiceNoteQuote && (
-                            <div>
+                          {msg.transcript && (
+                            <div
+                              className={`p-2.5 rounded-xl text-[11px] leading-relaxed border ${
+                                isOutbound
+                                  ? 'bg-white/15 border-white/20 text-white'
+                                  : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-white/5 dark:border-white/10 dark:text-slate-200'
+                              }`}
+                            >
+                              <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-75 mb-0.5">
+                                Voice Transcript
+                              </div>
+                              <div>&ldquo;{msg.transcript}&rdquo;</div>
+                            </div>
+                          )}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {!msg.transcript &&
+                              canPreviewAttachment &&
+                              onTranscribeAudio && (
+                                <button
+                                  type="button"
+                                  disabled={transcribingMessageId === msg.id}
+                                  onClick={() => onTranscribeAudio(msg.id)}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors disabled:opacity-50 ${
+                                    isOutbound
+                                      ? 'bg-white/20 hover:bg-white/30 text-white'
+                                      : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                                  }`}
+                                >
+                                  {transcribingMessageId === msg.id ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Mic className="w-3 h-3" />
+                                  )}
+                                  <span>
+                                    {transcribingMessageId === msg.id
+                                      ? 'Transcribing...'
+                                      : 'Transcribe Audio · 4 Coins'}
+                                  </span>
+                                </button>
+                              )}
+                            {onOpenVoiceNoteQuote && (
                               <button
                                 type="button"
                                 onClick={() =>
                                   onOpenVoiceNoteQuote(
                                     canPreviewAttachment ? msg.attachment?.url : undefined,
-                                    msg.content,
+                                    msg.transcript || msg.content,
                                   )
                                 }
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
@@ -749,8 +854,8 @@ export default function MessageThread({
                                 <Sparkles className="w-3 h-3" />
                                 <span>Transcribe &amp; Build Quote</span>
                               </button>
-                            </div>
-                          )}
+                            )}
+                          </div>
                         </div>
                       ) : (
                         <div

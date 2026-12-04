@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback, FormEvent } from 'react';
+import { useState, useEffect, useCallback, useMemo, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import * as XLSX from 'xlsx';
 import {
   ArrowLeft,
   MessageSquare,
@@ -22,10 +23,18 @@ import {
   ShieldAlert,
   BarChart3,
   Ban,
+  Download,
+  FileSpreadsheet,
+  FileText,
   Filter,
+  FlaskConical,
+  Image as ImageIcon,
+  Paperclip,
+  RefreshCw,
   RotateCcw,
   Target,
   TrendingUp,
+  Upload,
 } from 'lucide-react';
 import {
   fetchCampaigns,
@@ -33,17 +42,23 @@ import {
   launchCampaign,
   previewCampaignAudience,
   retargetCampaignNonResponders,
+  retryFailedCampaignApi,
+  sendTestBroadcastApi,
   toggleCampaignRecipientOptOut,
   deleteCampaign,
   type PreviewAudienceResponse,
 } from '@/lib/campaigns-api';
+import { fetchMetaApprovedTemplatesApi } from '@/lib/inbox-api';
 import { getErrorMessage } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import type {
   Campaign,
+  CampaignAttachment,
   CampaignStats,
   CampaignSegment,
   CampaignStatus,
+  CsvBroadcastRecipient,
+  MetaApprovedTemplate,
 } from '@/types/contracts';
 
 const SEGMENT_LABELS: Record<CampaignSegment, string> = {
@@ -55,7 +70,48 @@ const SEGMENT_LABELS: Record<CampaignSegment, string> = {
   b2b_accounts: 'B2B Business Accounts Only',
   b2c_consumers: 'B2C Retail Consumers Only',
   delivered_customers: 'Past Won / Delivered Customers',
+  csv_upload: 'CSV / Excel List Upload',
 };
+
+function cleanIndianMobileLocal(raw?: string): {
+  formatted: string;
+  last10: string;
+} | null {
+  if (!raw) return null;
+  let digits = String(raw).replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (!/^[6-9]\d{9}$/.test(digits)) return null;
+  return {
+    formatted: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`,
+    last10: digits,
+  };
+}
+
+function detectCsvColumnMapping(headers: string[]) {
+  const findCol = (patterns: RegExp[]) => {
+    for (const pat of patterns) {
+      const idx = headers.findIndex((h) => pat.test(h.trim()));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+  return {
+    name: findCol([
+      /^(buyer|contact|customer|full)?[\s_-]*name$/i,
+      /contact\s*person|buyer/i,
+      /^(?!.*(company|firm|business|org)).*name/i,
+    ]),
+    phone: findCol([
+      /whatsapp|mobile|phone|cell|tel|contact[\s_-]*(no|num|number)/i,
+      /^(no|number|mob)$/i,
+    ]),
+    company: findCol([
+      /company|firm|business|org|enterprise|shop|factory|dealer|party/i,
+    ]),
+    city: findCol([/city|location|town|hub|district|place|state/i]),
+  };
+}
 
 const PRESET_TEMPLATES = [
   {
@@ -134,15 +190,50 @@ export default function CampaignsPage() {
   const [audiencePreview, setAudiencePreview] = useState<PreviewAudienceResponse | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
 
+  // CSV / Excel Trade-Fair Bulk List Upload State
+  const [audienceSourceMode, setAudienceSourceMode] = useState<'crm' | 'csv'>('crm');
+  const [csvFilename, setCsvFilename] = useState('');
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
+  const [csvRawRows, setCsvRawRows] = useState<string[][]>([]);
+  const [csvColMap, setCsvColMap] = useState<{
+    name: number;
+    phone: number;
+    company: number;
+    city: number;
+  }>({ name: -1, phone: -1, company: -1, city: -1 });
+  const [csvParseError, setCsvParseError] = useState<string | null>(null);
+  const [saveCsvToLeads, setSaveCsvToLeads] = useState(true);
+
   const [messageBody, setMessageBody] = useState(PRESET_TEMPLATES[0].body);
   const [ctaLabel, setCtaLabel] = useState(PRESET_TEMPLATES[0].ctaLabel);
   const [statusMode, setStatusMode] = useState<CampaignStatus>('completed');
-  const [scheduledFor, setScheduledFor] = useState('15 Nov 2026, 11:00 AM IST');
+  const [scheduledDateTime, setScheduledDateTime] = useState(() => {
+    const dt = new Date(Date.now() + 2 * 3600_000);
+    dt.setMinutes(0, 0, 0);
+    return new Date(dt.getTime() - dt.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 16);
+  });
+  const [metaTemplates, setMetaTemplates] = useState<MetaApprovedTemplate[]>([]);
+  const [metaTemplatesLoading, setMetaTemplatesLoading] = useState(false);
+  const [metaLanguageCode, setMetaLanguageCode] = useState('en');
+  const [templateBodyParams, setTemplateBodyParams] = useState<string[]>([]);
+  const [attachment, setAttachment] = useState<CampaignAttachment | null>(null);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const [enforceQuietHours, setEnforceQuietHours] = useState(true);
+  const [frequencyCapHours, setFrequencyCapHours] = useState<number>(24);
+  const [testPhone, setTestPhone] = useState('');
+  const [sendingTest, setSendingTest] = useState(false);
+  const [testFeedback, setTestFeedback] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   // Recipient Delivery Report & Retarget State
   const [reportCampaign, setReportCampaign] = useState<Campaign | null>(null);
   const [optOutPhoneBusy, setOptOutPhoneBusy] = useState<string | null>(null);
   const [retargetBusyId, setRetargetBusyId] = useState<string | null>(null);
+  const [retryBusyId, setRetryBusyId] = useState<string | null>(null);
 
   const loadCampaigns = useCallback(async () => {
     setIsLoading(true);
@@ -166,18 +257,109 @@ export default function CampaignsPage() {
     loadCampaigns();
   }, [loadCampaigns]);
 
+  // Auto-poll live running batch campaigns
+  useEffect(() => {
+    const hasRunning = campaigns.some((c) => c.status === 'running');
+    if (!hasRunning) return;
+    const timer = setInterval(() => {
+      void loadCampaigns();
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [campaigns, loadCampaigns]);
+
+  // Load approved Meta templates whenever the broadcast modal opens
   useEffect(() => {
     if (!modalOpen) return;
+    let active = true;
+    setMetaTemplatesLoading(true);
+    fetchMetaApprovedTemplatesApi()
+      .then((res) => {
+        if (active && Array.isArray(res?.data)) {
+          setMetaTemplates(res.data.filter((t) => !t.status || t.status === 'APPROVED'));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setMetaTemplatesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [modalOpen]);
+
+  const csvParsedSummary = useMemo(() => {
+    if (csvRawRows.length === 0 || csvColMap.phone < 0) {
+      return {
+        validRows: [] as CsvBroadcastRecipient[],
+        totalRows: csvRawRows.length,
+        invalidCount: csvRawRows.length,
+        duplicateCount: 0,
+      };
+    }
+    const seen = new Set<string>();
+    const validRows: CsvBroadcastRecipient[] = [];
+    let invalidCount = 0;
+    let duplicateCount = 0;
+
+    for (const row of csvRawRows.slice(0, 2000)) {
+      const rawPhone = String(row[csvColMap.phone] ?? '').trim();
+      const cleaned = cleanIndianMobileLocal(rawPhone);
+      if (!cleaned) {
+        invalidCount += 1;
+        continue;
+      }
+      if (seen.has(cleaned.last10)) {
+        duplicateCount += 1;
+        continue;
+      }
+      seen.add(cleaned.last10);
+      validRows.push({
+        name:
+          csvColMap.name >= 0
+            ? String(row[csvColMap.name] ?? '').trim() || 'Buyer'
+            : 'Buyer',
+        phone: cleaned.formatted,
+        company:
+          csvColMap.company >= 0
+            ? String(row[csvColMap.company] ?? '').trim()
+            : '',
+        city:
+          csvColMap.city >= 0
+            ? String(row[csvColMap.city] ?? '').trim()
+            : '',
+      });
+    }
+
+    return {
+      validRows,
+      totalRows: csvRawRows.length,
+      invalidCount,
+      duplicateCount,
+    };
+  }, [csvRawRows, csvColMap]);
+
+  const effectiveSegment: CampaignSegment =
+    audienceSourceMode === 'csv' ? 'csv_upload' : targetSegment;
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    if (audienceSourceMode === 'csv' && csvParsedSummary.validRows.length === 0) {
+      setAudiencePreview(null);
+      return;
+    }
     let active = true;
     setLoadingPreview(true);
     const timer = setTimeout(() => {
       previewCampaignAudience({
-        targetSegment,
+        targetSegment: effectiveSegment,
+        csvRecipients:
+          audienceSourceMode === 'csv' ? csvParsedSummary.validRows : undefined,
         segmentFilters: {
           accountKind: filterAccountKind,
           city: filterCity.trim() || undefined,
           leadStatus: filterLeadStatus,
           excludeDnd: filterExcludeDnd,
+          frequencyCapHours,
         },
       })
         .then((res) => {
@@ -192,7 +374,184 @@ export default function CampaignsPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [modalOpen, targetSegment, filterAccountKind, filterCity, filterLeadStatus, filterExcludeDnd]);
+  }, [
+    modalOpen,
+    effectiveSegment,
+    audienceSourceMode,
+    csvParsedSummary.validRows,
+    filterAccountKind,
+    filterCity,
+    filterLeadStatus,
+    filterExcludeDnd,
+    frequencyCapHours,
+  ]);
+
+  const handleCsvFilePick = async (file?: File | null) => {
+    if (!file) return;
+    setCsvParseError(null);
+    if (!/\.(csv|xlsx|xls)$/i.test(file.name)) {
+      setCsvParseError('Please upload a .csv, .xlsx, or .xls spreadsheet file.');
+      return;
+    }
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      if (!firstSheetName) {
+        setCsvParseError('The uploaded workbook has no sheets.');
+        return;
+      }
+      const sheet = workbook.Sheets[firstSheetName];
+      const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+        header: 1,
+        defval: '',
+        blankrows: false,
+      });
+      if (!Array.isArray(matrix) || matrix.length < 2) {
+        setCsvParseError(
+          'Need a header row and at least 1 buyer row in your CSV/Excel file.',
+        );
+        return;
+      }
+      const headers = matrix[0].map((cell, idx) => {
+        const s = String(cell ?? '').trim();
+        return s || `Column ${idx + 1}`;
+      });
+      const dataRows = matrix
+        .slice(1)
+        .map((r) => headers.map((_, idx) => String(r?.[idx] ?? '').trim()))
+        .filter((r) => r.some((cell) => cell.length > 0));
+
+      if (dataRows.length === 0) {
+        setCsvParseError('No data rows found below the header row.');
+        return;
+      }
+
+      setCsvFilename(file.name);
+      setCsvHeaders(headers);
+      setCsvRawRows(dataRows);
+      setCsvColMap(detectCsvColumnMapping(headers));
+      setAudienceSourceMode('csv');
+    } catch {
+      setCsvParseError('Could not read file. Verify it is a valid CSV or Excel sheet.');
+    }
+  };
+
+  const handleDownloadSampleCsv = () => {
+    const csvContent = [
+      'Name,Phone,Company,City',
+      'Rajesh Sharma,+91 98112 34567,Apex Steel Pvt Ltd,Noida',
+      'Vikram Patel,09825011223,Patel Polymers,Ahmedabad',
+      'Sneha Verma,919910223344,Verma Electricals,New Delhi',
+      'Invalid Row,12345,Test Corp,Mumbai',
+    ].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'TradeFair-Buyers-Sample.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSelectMetaTemplate = (tplId: string) => {
+    const tpl = metaTemplates.find((t) => t.id === tplId || t.name === tplId);
+    if (!tpl) return;
+    setSendMode('meta_template');
+    setTemplateName(tpl.name);
+    setMetaLanguageCode(tpl.language || 'en');
+    setMessageBody(tpl.bodyText || messageBody);
+    const defaultMappings = ['{{name}}', '{{company}}', '{{city}}'];
+    const params = Array.from({ length: Math.max(0, tpl.parameterCount || 0) }, (_, i) => {
+      return defaultMappings[i] || `Value ${i + 1}`;
+    });
+    setTemplateBodyParams(params);
+    if (!name.trim()) {
+      setName(tpl.name.replace(/[_-]+/g, ' '));
+    }
+  };
+
+  const handleAttachmentPick = (file?: File | null) => {
+    if (!file) return;
+    setAttachError(null);
+    if (file.size > 4 * 1024 * 1024) {
+      setAttachError('Media header must be 4 MB or smaller.');
+      return;
+    }
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isImage && !isPdf) {
+      setAttachError('Upload a PNG/JPG image or PDF brochure.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachment({
+        type: isImage ? 'image' : 'document',
+        url: String(reader.result || ''),
+        filename: file.name,
+        mimeType: file.type || (isImage ? 'image/jpeg' : 'application/pdf'),
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSendTest = async () => {
+    setTestFeedback(null);
+    const digits = testPhone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setTestFeedback({
+        ok: false,
+        message: 'Enter a valid 10-digit mobile number to send a test preview.',
+      });
+      return;
+    }
+    setSendingTest(true);
+    try {
+      const formatted = testPhone.trim().startsWith('+')
+        ? testPhone.trim()
+        : `+91 ${testPhone.trim()}`;
+      const res = await sendTestBroadcastApi({
+        phone: formatted,
+        messageBody: messageBody.trim(),
+        sendMode,
+        templateName: templateName.trim() || undefined,
+        languageCode: metaLanguageCode || undefined,
+        templateBodyParams:
+          sendMode === 'meta_template' && templateBodyParams.length > 0
+            ? templateBodyParams
+            : undefined,
+        attachment: attachment || undefined,
+      });
+      setTestFeedback({
+        ok: res.ok,
+        message: res.ok
+          ? `Test sent via ${res.deliveryProvider === 'meta_cloud' ? 'Meta Cloud API' : 'CRM Sandbox'}!`
+          : res.deliveryError || 'Test message failed to deliver.',
+      });
+    } catch (err) {
+      setTestFeedback({ ok: false, message: getErrorMessage(err) });
+    } finally {
+      setSendingTest(false);
+    }
+  };
+
+  const handleRetryFailed = async (campId: string) => {
+    setRetryBusyId(campId);
+    setErrorMsg(null);
+    setToastMsg(null);
+    try {
+      const updated = await retryFailedCampaignApi(campId);
+      setToastMsg(
+        `Retried failed recipients on "${updated.name}": ${updated.sentCount} total sent, ${updated.failedCount || 0} remaining failed.`,
+      );
+      await loadCampaigns();
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err));
+    } finally {
+      setRetryBusyId(null);
+    }
+  };
 
   const handleApplyPreset = (idx: number) => {
     const preset = PRESET_TEMPLATES[idx];
@@ -212,30 +571,79 @@ export default function CampaignsPage() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !messageBody.trim()) return;
+    if (audienceSourceMode === 'csv' && csvParsedSummary.validRows.length === 0) {
+      setErrorMsg(
+        'Upload a CSV/Excel list with at least 1 valid 10-digit Indian WhatsApp number.',
+      );
+      return;
+    }
     setIsMutating(true);
     setErrorMsg(null);
     try {
-      await createCampaign({
+      let scheduledAtIso = '';
+      let scheduledForLabel = '';
+      if (statusMode === 'scheduled' && scheduledDateTime) {
+        const parsed = new Date(scheduledDateTime);
+        if (!Number.isNaN(parsed.getTime())) {
+          scheduledAtIso = parsed.toISOString();
+          scheduledForLabel = parsed.toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          });
+        }
+      }
+
+      const created = await createCampaign({
         name: name.trim(),
         templateName: templateName.trim(),
         sendMode,
         language,
+        metaLanguageCode: sendMode === 'meta_template' ? metaLanguageCode : undefined,
+        templateBodyParams:
+          sendMode === 'meta_template' && templateBodyParams.length > 0
+            ? templateBodyParams
+            : undefined,
+        attachment: attachment || undefined,
         channel,
-        targetSegment,
+        targetSegment: effectiveSegment,
+        csvRecipients:
+          audienceSourceMode === 'csv' ? csvParsedSummary.validRows : undefined,
+        saveCsvToLeads: audienceSourceMode === 'csv' ? saveCsvToLeads : undefined,
         segmentFilters: {
           accountKind: filterAccountKind,
           city: filterCity.trim() || undefined,
           leadStatus: filterLeadStatus,
           excludeDnd: filterExcludeDnd,
+          frequencyCapHours,
         },
+        enforceQuietHours,
+        frequencyCapHours,
         messageBody: messageBody.trim(),
         ctaLabel: ctaLabel.trim() || 'Get Instant Quote',
         status: statusMode,
-        scheduledFor: statusMode === 'scheduled' ? scheduledFor : '',
+        scheduledFor: scheduledForLabel,
+        scheduledAtIso,
       });
       setModalOpen(false);
       setName('');
-      setToastMsg('Campaign launched cleanly with DND & segment filters!');
+      setAttachment(null);
+      setCsvFilename('');
+      setCsvHeaders([]);
+      setCsvRawRows([]);
+      setCsvParseError(null);
+      setAudienceSourceMode('crm');
+      setTestFeedback(null);
+      const savedLeadNote =
+        created.savedLeadsCount && created.savedLeadsCount > 0
+          ? ` (${created.savedLeadsCount} new buyers saved to CRM Leads)`
+          : '';
+      setToastMsg(
+        created.status === 'running'
+          ? `Broadcast "${created.name}" queued! Sending in safe background batches to ${created.audienceCount} buyers.${savedLeadNote}`
+          : created.status === 'scheduled'
+            ? `Broadcast "${created.name}" scheduled for ${created.scheduledFor || scheduledForLabel}.${savedLeadNote}`
+            : `Campaign "${created.name}" launched cleanly with DND & frequency safeguards!${savedLeadNote}`,
+      );
       await loadCampaigns();
     } catch (err) {
       setErrorMsg(getErrorMessage(err));
@@ -310,12 +718,34 @@ export default function CampaignsPage() {
 
   const segCounts = (stats.segmentCounts || {}) as Record<string, number>;
   const previewAudienceCount =
-    audiencePreview?.willDispatchCount ?? (segCounts[targetSegment] || 0);
+    audienceSourceMode === 'csv'
+      ? (audiencePreview?.willDispatchCount ?? csvParsedSummary.validRows.length)
+      : (audiencePreview?.willDispatchCount ?? (segCounts[targetSegment] || 0));
 
-  // Render live personalized preview text
-  const renderedPreviewText = messageBody
-    .replace(/\{\{name\}\}/g, 'Buyer Name')
-    .replace(/\{\{company\}\}/g, 'Buyer Company');
+  const previewLeadRow =
+    audienceSourceMode === 'csv' ? csvParsedSummary.validRows[0] : undefined;
+
+  // Render live personalized preview text (handles {{name}}, {{company}}, {{city}} and Meta {{1}}, {{2}})
+  const renderSampleVariables = (raw: string) =>
+    raw
+      .replace(
+        /\{\{\s*(name|buyer_name)\s*\}\}/gi,
+        previewLeadRow?.name || 'Rajesh Sharma',
+      )
+      .replace(
+        /\{\{\s*company\s*\}\}/gi,
+        previewLeadRow?.company || 'Apex Steel Pvt Ltd',
+      )
+      .replace(/\{\{\s*city\s*\}\}/gi, previewLeadRow?.city || 'Noida');
+
+  let renderedPreviewText = renderSampleVariables(messageBody);
+  templateBodyParams.forEach((mapping, idx) => {
+    const resolvedSample = renderSampleVariables(mapping || `Value ${idx + 1}`);
+    renderedPreviewText = renderedPreviewText.replace(
+      new RegExp(`\\{\\{\\s*${idx + 1}\\s*\\}\\}`, 'g'),
+      resolvedSample,
+    );
+  });
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
@@ -462,6 +892,7 @@ export default function CampaignsPage() {
             <option value="hot_leads">AI Score 75+ Hot Leads</option>
             <option value="indiamart_buyers">IndiaMART Inquiries</option>
             <option value="gst_customers">GSTIN Verified Accounts</option>
+            <option value="csv_upload">CSV / Excel List Upload</option>
             <option value="all_leads">All Active Leads</option>
           </select>
 
@@ -523,26 +954,47 @@ export default function CampaignsPage() {
                       className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                         camp.status === 'completed'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          : camp.status === 'running'
+                            ? 'bg-blue-50 text-brand-blue border border-blue-200 animate-pulse'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200'
                       }`}
                     >
                       {camp.status === 'completed' ? (
                         <CheckCircle2 className="w-3 h-3" />
+                      ) : camp.status === 'running' ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
                       ) : (
                         <Clock className="w-3 h-3" />
                       )}
                       {camp.status === 'completed'
                         ? 'Dispatched via WhatsApp Cloud'
-                        : `Scheduled (${camp.scheduledFor || 'Pending'})`}
+                        : camp.status === 'running'
+                          ? `Sending Batches (${camp.processedCount || camp.sentCount}/${camp.audienceCount})`
+                          : camp.status === 'draft'
+                            ? 'Draft'
+                            : `Scheduled (${camp.scheduledFor || 'Pending'})`}
                     </span>
 
                     <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
                       Template: {camp.templateName}
                     </span>
 
+                    {camp.attachment?.url && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
+                        <Paperclip className="w-3 h-3" />
+                        {camp.attachment.filename || camp.attachment.type}
+                      </span>
+                    )}
+
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-blue">
                       {SEGMENT_LABELS[camp.targetSegment] || camp.targetSegment}
                     </span>
+
+                    {Number(camp.savedLeadsCount || 0) > 0 && (
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                        Saved {camp.savedLeadsCount} CRM Leads
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="text-lg font-extrabold text-brand-navy">
@@ -594,7 +1046,25 @@ export default function CampaignsPage() {
                       </button>
                     )}
 
-                  {camp.status !== 'completed' && (
+                  {camp.status === 'completed' &&
+                    Number(camp.failedCount || 0) > 0 && (
+                      <button
+                        type="button"
+                        disabled={retryBusyId === camp.id}
+                        onClick={() => void handleRetryFailed(camp.id)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition-colors disabled:opacity-60"
+                        title="Retry only failed deliveries in this broadcast"
+                      >
+                        {retryBusyId === camp.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        )}
+                        <span>Retry Failed ({camp.failedCount})</span>
+                      </button>
+                    )}
+
+                  {camp.status !== 'completed' && camp.status !== 'running' && (
                     <button
                       type="button"
                       onClick={() => handleLaunchNow(camp.id)}
@@ -616,12 +1086,44 @@ export default function CampaignsPage() {
                 </div>
               </div>
 
+              {camp.status === 'running' && (
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px] font-bold text-brand-blue">
+                    <span>Throttled Batch Queue Running...</span>
+                    <span>
+                      {camp.processedCount || camp.sentCount} / {camp.audienceCount} processed
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-brand-blue transition-all duration-300"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round(
+                            ((camp.processedCount || camp.sentCount) /
+                              Math.max(1, camp.audienceCount)) *
+                              100,
+                          ),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {(Number(camp.failedCount || 0) > 0 ||
-                Number(camp.skippedDndCount || 0) > 0) && (
+                Number(camp.skippedDndCount || 0) > 0 ||
+                Number(camp.skippedFrequencyCapCount || 0) > 0) && (
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                   {Number(camp.skippedDndCount || 0) > 0 && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                      <Ban className="w-3 h-3" /> {camp.skippedDndCount} Skipped (DND / Opt-Out)
+                      <Ban className="w-3 h-3" /> {camp.skippedDndCount} Skipped (DND / Cap)
+                    </span>
+                  )}
+                  {Number(camp.skippedFrequencyCapCount || 0) > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                      <Clock className="w-3 h-3" /> {camp.skippedFrequencyCapCount} Protected by 24h Frequency Cap
                     </span>
                   )}
                   {Number(camp.failedCount || 0) > 0 && (
@@ -752,147 +1254,376 @@ export default function CampaignsPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Noida Q4 Catalogue Broadcast"
+                      placeholder="e.g. Elecrama Expo Visitor Blast"
                       className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Target Audience Segment (Live DB)
+                      Audience Source
                     </label>
-                    <select
-                      value={targetSegment}
-                      onChange={(e) =>
-                        setTargetSegment(e.target.value as CampaignSegment)
-                      }
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-semibold"
-                    >
-                      <option value="all_leads">
-                        All Active CRM Leads ({segCounts.all_leads || 0})
-                      </option>
-                      <option value="b2b_accounts">
-                        B2B Business Accounts ({segCounts.b2b_accounts || 0})
-                      </option>
-                      <option value="b2c_consumers">
-                        B2C Retail Consumers ({segCounts.b2c_consumers || 0})
-                      </option>
-                      <option value="delivered_customers">
-                        Past Won / Delivered Customers ({segCounts.delivered_customers || 0})
-                      </option>
-                      <option value="hot_leads">
-                        AI Score 75+ Hot Prospects ({segCounts.hot_leads || 0})
-                      </option>
-                      <option value="noida_delhi_ncr">
-                        North India Metro Buyers ({segCounts.noida_delhi_ncr || 0})
-                      </option>
-                      <option value="indiamart_buyers">
-                        IndiaMART Inquiries ({segCounts.indiamart_buyers || 0})
-                      </option>
-                      <option value="gst_customers">
-                        GSTIN Verified B2B Accounts ({segCounts.gst_customers || 0})
-                      </option>
-                    </select>
+                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setAudienceSourceMode('crm')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          audienceSourceMode === 'crm'
+                            ? 'bg-white text-brand-navy shadow-sm'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>CRM Segments</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAudienceSourceMode('csv')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          audienceSourceMode === 'csv'
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        <span>CSV / Excel</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Smart Granular Audience Filter Bar + Live Matched Preview */}
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-brand-navy flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5 text-brand-blue" /> Smart Audience Filters
-                    </div>
-                    <div className="text-[11px] font-bold">
-                      {loadingPreview ? (
-                        <span className="text-slate-400">Calculating audience...</span>
-                      ) : (
-                        <span className="text-emerald-700">
-                          {audiencePreview?.willDispatchCount ?? previewAudienceCount} Ready ·{' '}
-                          <span className="text-amber-700">
-                            {audiencePreview?.excludedDndCount ?? 0} DND Excluded
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {audienceSourceMode === 'crm' ? (
+                  <>
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
-                        Buyer Type (B2B / B2C)
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Target Audience Segment (Live DB)
                       </label>
                       <select
-                        value={filterAccountKind}
+                        value={targetSegment === 'csv_upload' ? 'all_leads' : targetSegment}
                         onChange={(e) =>
-                          setFilterAccountKind(e.target.value as 'all' | 'business' | 'consumer')
+                          setTargetSegment(e.target.value as CampaignSegment)
                         }
-                        className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-semibold"
                       >
-                        <option value="all">All Types</option>
-                        <option value="business">B2B Business Only</option>
-                        <option value="consumer">B2C Consumer Only</option>
+                        <option value="all_leads">
+                          All Active CRM Leads ({segCounts.all_leads || 0})
+                        </option>
+                        <option value="b2b_accounts">
+                          B2B Business Accounts ({segCounts.b2b_accounts || 0})
+                        </option>
+                        <option value="b2c_consumers">
+                          B2C Retail Consumers ({segCounts.b2c_consumers || 0})
+                        </option>
+                        <option value="delivered_customers">
+                          Past Won / Delivered Customers ({segCounts.delivered_customers || 0})
+                        </option>
+                        <option value="hot_leads">
+                          AI Score 75+ Hot Prospects ({segCounts.hot_leads || 0})
+                        </option>
+                        <option value="noida_delhi_ncr">
+                          North India Metro Buyers ({segCounts.noida_delhi_ncr || 0})
+                        </option>
+                        <option value="indiamart_buyers">
+                          IndiaMART Inquiries ({segCounts.indiamart_buyers || 0})
+                        </option>
+                        <option value="gst_customers">
+                          GSTIN Verified B2B Accounts ({segCounts.gst_customers || 0})
+                        </option>
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
-                        City / Territory Filter
-                      </label>
-                      <input
-                        type="text"
-                        value={filterCity}
-                        onChange={(e) => setFilterCity(e.target.value)}
-                        placeholder="e.g. Noida, Mumbai..."
-                        className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs"
-                      />
-                    </div>
+                    {/* Smart Granular Audience Filter Bar + Live Matched Preview */}
+                    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-brand-navy flex items-center gap-1.5">
+                          <Filter className="w-3.5 h-3.5 text-brand-blue" /> Smart Audience Filters
+                        </div>
+                        <div className="text-[11px] font-bold">
+                          {loadingPreview ? (
+                            <span className="text-slate-400">Calculating audience...</span>
+                          ) : (
+                            <span className="text-emerald-700 flex flex-wrap items-center gap-1.5">
+                              <span>
+                                {audiencePreview?.willDispatchCount ?? previewAudienceCount} Ready
+                              </span>
+                              <span className="text-amber-700">
+                                · {audiencePreview?.excludedDndCount ?? 0} DND
+                              </span>
+                              {(audiencePreview?.excludedFrequencyCapCount ?? 0) > 0 && (
+                                <span className="text-slate-600">
+                                  · {audiencePreview?.excludedFrequencyCapCount} 24h Cap
+                                </span>
+                              )}
+                              <span className="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                                Est. Meta Cost ~₹
+                                {(
+                                  audiencePreview?.estimatedMetaCostInr ??
+                                  Number((previewAudienceCount * 0.88).toFixed(2))
+                                ).toLocaleString('en-IN')}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
-                        Lead Stage Filter
-                      </label>
-                      <select
-                        value={filterLeadStatus}
-                        onChange={(e) => setFilterLeadStatus(e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
-                      >
-                        <option value="all">All Stages</option>
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="qualified">Qualified</option>
-                        <option value="proposal">Proposal</option>
-                        <option value="converted">Converted / Delivered</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={filterExcludeDnd}
-                        onChange={(e) => setFilterExcludeDnd(e.target.checked)}
-                        className="rounded border-slate-300 text-brand-blue"
-                      />
-                      <span>Auto-Exclude DND &amp; WhatsApp Opt-Out Numbers</span>
-                    </label>
-
-                    {audiencePreview && audiencePreview.sampleRecipients.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {audiencePreview.sampleRecipients.slice(0, 4).map((r) => (
-                          <span
-                            key={r.id}
-                            className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-slate-600"
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                            Buyer Type (B2B / B2C)
+                          </label>
+                          <select
+                            value={filterAccountKind}
+                            onChange={(e) =>
+                              setFilterAccountKind(e.target.value as 'all' | 'business' | 'consumer')
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
                           >
-                            {r.name} ({r.city})
-                          </span>
-                        ))}
+                            <option value="all">All Types</option>
+                            <option value="business">B2B Business Only</option>
+                            <option value="consumer">B2C Consumer Only</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                            City / Territory Filter
+                          </label>
+                          <input
+                            type="text"
+                            value={filterCity}
+                            onChange={(e) => setFilterCity(e.target.value)}
+                            placeholder="e.g. Noida, Mumbai..."
+                            className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                            Lead Stage Filter
+                          </label>
+                          <select
+                            value={filterLeadStatus}
+                            onChange={(e) => setFilterLeadStatus(e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+                          >
+                            <option value="all">All Stages</option>
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="qualified">Qualified</option>
+                            <option value="proposal">Proposal</option>
+                            <option value="converted">Converted / Delivered</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={filterExcludeDnd}
+                            onChange={(e) => setFilterExcludeDnd(e.target.checked)}
+                            className="rounded border-slate-300 text-brand-blue"
+                          />
+                          <span>Auto-Exclude DND &amp; WhatsApp Opt-Out Numbers</span>
+                        </label>
+
+                        {audiencePreview && audiencePreview.sampleRecipients.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {audiencePreview.sampleRecipients.slice(0, 4).map((r) => (
+                              <span
+                                key={r.id}
+                                className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-slate-600"
+                              >
+                                {r.name} ({r.city})
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-extrabold text-brand-navy flex items-center gap-1.5">
+                          <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                          <span>Upload Trade-Fair / Exhibition CSV or Excel List</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          Auto-maps Name, Phone (+91 cleanup), Company &amp; City · Removes duplicates &amp; checks DND/24h cap
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleDownloadSampleCsv}
+                          className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-blue text-[11px] font-bold text-slate-700 inline-flex items-center gap-1"
+                        >
+                          <Download className="w-3.5 h-3.5 text-brand-blue" />
+                          <span>Sample CSV</span>
+                        </button>
+                        <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{csvFilename ? 'Replace File' : 'Upload .CSV / .XLSX'}</span>
+                          <input
+                            type="file"
+                            accept=".csv,.xlsx,.xls"
+                            className="hidden"
+                            onChange={(e) => void handleCsvFilePick(e.target.files?.[0])}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    {csvParseError && (
+                      <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                        {csvParseError}
                       </div>
                     )}
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    {csvHeaders.length > 0 && (
+                      <>
+                        {/* Column Mapping Bar */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                          {(
+                            [
+                              { key: 'phone', label: 'WhatsApp Phone *' },
+                              { key: 'name', label: 'Buyer Name' },
+                              { key: 'company', label: 'Company / Firm' },
+                              { key: 'city', label: 'City / Hub' },
+                            ] as const
+                          ).map((field) => (
+                            <div key={field.key}>
+                              <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                                {field.label}
+                              </label>
+                              <select
+                                value={csvColMap[field.key]}
+                                onChange={(e) =>
+                                  setCsvColMap((prev) => ({
+                                    ...prev,
+                                    [field.key]: Number(e.target.value),
+                                  }))
+                                }
+                                className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                              >
+                                <option value={-1}>
+                                  {field.key === 'phone' ? '-- Select Phone --' : '(Skip / Blank)'}
+                                </option>
+                                {csvHeaders.map((h, idx) => (
+                                  <option key={`${h}-${idx}`} value={idx}>
+                                    {h}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Cleanup, DND & Cost Summary Bar */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-slate-600">
+                              File: <span className="text-brand-navy">{csvFilename}</span> ({csvParsedSummary.totalRows} rows)
+                            </span>
+                            <span className="text-emerald-700">
+                              · {audiencePreview?.willDispatchCount ?? csvParsedSummary.validRows.length} Ready
+                            </span>
+                            {csvParsedSummary.invalidCount > 0 && (
+                              <span className="text-rose-600">
+                                · {csvParsedSummary.invalidCount} Invalid Removed
+                              </span>
+                            )}
+                            {csvParsedSummary.duplicateCount > 0 && (
+                              <span className="text-amber-700">
+                                · {csvParsedSummary.duplicateCount} Duplicates Merged
+                              </span>
+                            )}
+                            {(audiencePreview?.excludedDndCount ?? 0) > 0 && (
+                              <span className="text-amber-700">
+                                · {audiencePreview?.excludedDndCount} DND
+                              </span>
+                            )}
+                            {(audiencePreview?.excludedFrequencyCapCount ?? 0) > 0 && (
+                              <span className="text-slate-600">
+                                · {audiencePreview?.excludedFrequencyCapCount} 24h Cap
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                            {loadingPreview
+                              ? 'Checking DND...'
+                              : `Est. Meta Cost ~₹${(
+                                  audiencePreview?.estimatedMetaCostInr ??
+                                  Number((csvParsedSummary.validRows.length * 0.88).toFixed(2))
+                                ).toLocaleString('en-IN')}`}
+                          </span>
+                        </div>
+
+                        {/* Save to CRM Leads & DND Checks */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+                          <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={saveCsvToLeads}
+                              onChange={(e) => setSaveCsvToLeads(e.target.checked)}
+                              className="rounded border-slate-300 text-emerald-600"
+                            />
+                            <span>
+                              Save valid buyers as CRM Leads (<code className="text-emerald-700">source: &apos;csv_broadcast&apos;</code>)
+                            </span>
+                          </label>
+                          <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={filterExcludeDnd}
+                              onChange={(e) => setFilterExcludeDnd(e.target.checked)}
+                              className="rounded border-slate-300 text-brand-blue"
+                            />
+                            <span>Exclude DND / Opt-Outs</span>
+                          </label>
+                        </div>
+
+                        {/* First 4 Cleaned Sample Rows */}
+                        {csvParsedSummary.validRows.length > 0 && (
+                          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table className="w-full text-left text-[11px]">
+                              <thead className="bg-slate-50 text-slate-500 uppercase font-bold">
+                                <tr>
+                                  <th className="px-2.5 py-1.5">Normalized Phone</th>
+                                  <th className="px-2.5 py-1.5">Buyer Name</th>
+                                  <th className="px-2.5 py-1.5">Company</th>
+                                  <th className="px-2.5 py-1.5">City</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {csvParsedSummary.validRows.slice(0, 4).map((r) => (
+                                  <tr key={r.phone}>
+                                    <td className="px-2.5 py-1.5 font-mono font-bold text-emerald-700">
+                                      {r.phone}
+                                    </td>
+                                    <td className="px-2.5 py-1.5 font-semibold text-slate-800">
+                                      {r.name}
+                                    </td>
+                                    <td className="px-2.5 py-1.5 text-slate-600">
+                                      {r.company || '—'}
+                                    </td>
+                                    <td className="px-2.5 py-1.5 text-slate-600">
+                                      {r.city || '—'}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Dispatch Type
@@ -909,17 +1640,55 @@ export default function CampaignsPage() {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Meta Template Slug
-                    </label>
-                    <input
-                      type="text"
-                      value={templateName}
-                      onChange={(e) => setTemplateName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"
-                    />
-                  </div>
+                  {sendMode === 'meta_template' ? (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Meta Approved Template
+                      </label>
+                      {metaTemplates.length > 0 ? (
+                        <select
+                          value={templateName}
+                          onChange={(e) => handleSelectMetaTemplate(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
+                        >
+                          <option value={templateName}>
+                            {metaTemplates.some((t) => t.name === templateName)
+                              ? templateName
+                              : 'Select approved template...'}
+                          </option>
+                          {metaTemplates.map((tpl) => (
+                            <option key={tpl.id} value={tpl.name}>
+                              {tpl.name} ({tpl.language})
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="text"
+                          value={templateName}
+                          onChange={(e) => setTemplateName(e.target.value)}
+                          placeholder={
+                            metaTemplatesLoading
+                              ? 'Loading Meta templates...'
+                              : 'Enter Meta template slug...'
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Template Slug (CRM Log)
+                      </label>
+                      <input
+                        type="text"
+                        value={templateName}
+                        onChange={(e) => setTemplateName(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -950,6 +1719,109 @@ export default function CampaignsPage() {
                       onChange={(e) => setCtaLabel(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                     />
+                  </div>
+                </div>
+
+                {/* Meta Template Parameter Mapping ({{1}}, {{2}}...) */}
+                {sendMode === 'meta_template' && templateBodyParams.length > 0 && (
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+                    <div className="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wider">
+                      Map Meta Template Variables ({metaLanguageCode})
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {templateBodyParams.map((val, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono font-bold text-emerald-700 shrink-0">
+                            {`{{${idx + 1}}}`}
+                          </span>
+                          <select
+                            value={
+                              ['{{name}}', '{{company}}', '{{city}}'].includes(val)
+                                ? val
+                                : '__custom__'
+                            }
+                            onChange={(e) => {
+                              const next = [...templateBodyParams];
+                              next[idx] =
+                                e.target.value === '__custom__' ? '' : e.target.value;
+                              setTemplateBodyParams(next);
+                            }}
+                            className="px-2 py-1.5 rounded-lg border border-emerald-200 bg-white text-[11px] font-semibold"
+                          >
+                            <option value="{{name}}">Buyer Name</option>
+                            <option value="{{company}}">Company</option>
+                            <option value="{{city}}">City</option>
+                            <option value="__custom__">Custom Text</option>
+                          </select>
+                          {!['{{name}}', '{{company}}', '{{city}}'].includes(val) && (
+                            <input
+                              type="text"
+                              value={val}
+                              onChange={(e) => {
+                                const next = [...templateBodyParams];
+                                next[idx] = e.target.value;
+                                setTemplateBodyParams(next);
+                              }}
+                              placeholder={`Static value for {{${idx + 1}}}`}
+                              className="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-[11px]"
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Rich Media Header Uploader (PDF Catalogue or Product Image) */}
+                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 text-brand-blue">
+                      {attachment?.type === 'image' ? (
+                        <ImageIcon className="w-4 h-4" />
+                      ) : attachment?.type === 'document' ? (
+                        <FileText className="w-4 h-4 text-rose-600" />
+                      ) : (
+                        <Paperclip className="w-4 h-4 text-slate-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-800 truncate">
+                        {attachment
+                          ? attachment.filename || 'Media Header Attached'
+                          : 'Rich Media Header (Optional Image or PDF Catalogue)'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {attachError ? (
+                          <span className="text-rose-600 font-bold">{attachError}</span>
+                        ) : (
+                          'Max 4 MB · PNG/JPG banner or PDF brochure'
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-blue text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+                      <Paperclip className="w-3.5 h-3.5 text-brand-blue" />
+                      <span>{attachment ? 'Change File' : 'Attach Image / PDF'}</span>
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        className="hidden"
+                        onChange={(e) => handleAttachmentPick(e.target.files?.[0])}
+                      />
+                    </label>
+                    {attachment && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAttachment(null);
+                          setAttachError(null);
+                        }}
+                        className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -987,23 +1859,59 @@ export default function CampaignsPage() {
                       <option value="completed">
                         Blast Immediately ({previewAudienceCount} Recipients)
                       </option>
-                      <option value="scheduled">Schedule for Later</option>
+                      <option value="scheduled">Schedule Auto-Blast</option>
                       <option value="draft">Save as Draft</option>
                     </select>
                   </div>
 
-                  {statusMode === 'scheduled' && (
+                  {statusMode === 'scheduled' ? (
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Schedule Date &amp; Time (IST)
+                        Schedule Date &amp; Time (Auto-Fires)
                       </label>
                       <input
-                        type="text"
-                        value={scheduledFor}
-                        onChange={(e) => setScheduledFor(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                        type="datetime-local"
+                        required
+                        value={scheduledDateTime}
+                        onChange={(e) => setScheduledDateTime(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
                       />
                     </div>
+                  ) : (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        24h Frequency Cap (Anti-Spam)
+                      </label>
+                      <select
+                        value={frequencyCapHours}
+                        onChange={(e) =>
+                          setFrequencyCapHours(Number(e.target.value))
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                      >
+                        <option value={24}>Skip buyers messaged in last 24h (Recommended)</option>
+                        <option value={48}>Skip buyers messaged in last 48h</option>
+                        <option value={0}>Off (Allow repeat same-day blast)</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {/* Production Safeguards: IST Quiet-Hours Guard */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label className="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={enforceQuietHours}
+                      onChange={(e) => setEnforceQuietHours(e.target.checked)}
+                      className="rounded border-slate-300 text-brand-blue"
+                    />
+                    <span>IST Quiet-Hours Guard (Allow blasts 09:00 AM – 09:00 PM IST only)</span>
+                  </label>
+                  {audiencePreview?.isWithinIstBroadcastWindow === false && (
+                    <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+                      Quiet Hours Active Now — Schedule for 9:30 AM IST
+                    </span>
                   )}
                 </div>
 
@@ -1017,8 +1925,11 @@ export default function CampaignsPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={isMutating}
-                    className="btn-primary-brand inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white"
+                    disabled={
+                      isMutating ||
+                      (audienceSourceMode === 'csv' && csvParsedSummary.validRows.length === 0)
+                    }
+                    className="btn-primary-brand inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white disabled:opacity-50"
                   >
                     {isMutating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1058,8 +1969,26 @@ export default function CampaignsPage() {
                   {/* Message Area */}
                   <div className="p-4 space-y-2">
                     <div className="bg-white rounded-2xl rounded-tl-none p-3.5 shadow-sm space-y-2">
+                      {attachment?.type === 'image' && attachment.url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={attachment.url}
+                          alt={attachment.filename || 'Broadcast header'}
+                          className="w-full max-h-36 object-cover rounded-xl border border-slate-200"
+                        />
+                      )}
+                      {attachment?.type === 'document' && (
+                        <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-800">
+                          <FileText className="w-4 h-4 shrink-0" />
+                          <span className="truncate">
+                            {attachment.filename || 'Catalogue.pdf'}
+                          </span>
+                        </div>
+                      )}
                       <div className="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded inline-block">
-                        GST &amp; Catalogue Update
+                        {sendMode === 'meta_template'
+                          ? `Meta Template · ${templateName}`
+                          : 'WhatsApp Broadcast'}
                       </div>
                       <p className="text-xs leading-relaxed text-slate-800 whitespace-pre-wrap">
                         {renderedPreviewText}
@@ -1075,6 +2004,47 @@ export default function CampaignsPage() {
                       {ctaLabel || 'Get Instant Quote'}
                     </div>
                   </div>
+                </div>
+
+                {/* 1-Click Send Test to My WhatsApp */}
+                <div className="w-full max-w-xs mt-4 pt-4 border-t border-slate-700/80 space-y-2">
+                  <div className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+                    <FlaskConical className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Send Test Preview to My WhatsApp</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="tel"
+                      value={testPhone}
+                      onChange={(e) => setTestPhone(e.target.value)}
+                      placeholder="+91 98112 34567"
+                      className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-400"
+                    />
+                    <button
+                      type="button"
+                      disabled={sendingTest || !messageBody.trim()}
+                      onClick={() => void handleSendTest()}
+                      className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap disabled:opacity-50 inline-flex items-center gap-1"
+                    >
+                      {sendingTest ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
+                      <span>Test</span>
+                    </button>
+                  </div>
+                  {testFeedback && (
+                    <div
+                      className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg ${
+                        testFeedback.ok
+                          ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/30'
+                          : 'bg-rose-500/20 text-rose-200 border border-rose-500/30'
+                      }`}
+                    >
+                      {testFeedback.message}
+                    </div>
+                  )}
                 </div>
               </div>
             </form>
@@ -1138,11 +2108,11 @@ export default function CampaignsPage() {
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
-                  {(reportCampaign.recipients || []).map((rec) => {
+                  {(reportCampaign.recipients || []).map((rec, recIdx) => {
                     const isOptedOut = rec.status === 'opted_out';
                     return (
                       <div
-                        key={`${rec.recipientId}-${rec.phone}`}
+                        key={`${rec.recipientId || 'csv'}-${rec.phone}-${recIdx}`}
                         className="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                       >
                         <div className="space-y-0.5 min-w-0">

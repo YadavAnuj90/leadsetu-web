@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { io } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import { apiClient, getErrorMessage } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth.store';
 import {
   fetchMetaApprovedTemplatesApi,
+  fetchMentionCandidatesApi,
   fetchWhatsAppCloudConfigApi,
   fetchAiAgentConfigApi,
   generateInboxAiAssistApi,
@@ -14,11 +15,14 @@ import {
   sendInboxMessageApi,
   simulateInboundMessageApi,
   toggleConversationAutopilotApi,
+  transcribeInboxAudioMessageApi,
 } from '@/lib/inbox-api';
 import type {
   AiSalesAgentPolicy,
   ChatAttachment,
   Conversation,
+  InboxMentionCandidate,
+  InboxPresenceViewer,
   LinkedCrmEntityType,
   MetaApprovedTemplate,
   WhatsAppCloudConfig,
@@ -45,7 +49,18 @@ export function useInbox(initialThreadId?: string | null) {
   const [metaTemplates, setMetaTemplates] = useState<MetaApprovedTemplate[]>([]);
   const [aiAgentPolicy, setAiAgentPolicy] = useState<AiSalesAgentPolicy | null>(null);
   const [isLiveConnected, setIsLiveConnected] = useState(false);
+  const [mentionCandidates, setMentionCandidates] = useState<
+    InboxMentionCandidate[]
+  >([]);
+  const [threadPresenceById, setThreadPresenceById] = useState<
+    Record<string, InboxPresenceViewer[]>
+  >({});
+  const [transcribingMessageId, setTranscribingMessageId] = useState<
+    string | null
+  >(null);
+  const socketRef = useRef<Socket | null>(null);
   const accessToken = useAuthStore((s) => s.accessToken);
+  const currentUserId = useAuthStore((s) => s.user?.id || '');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -115,6 +130,11 @@ export function useInbox(initialThreadId?: string | null) {
         if (active) setAiAgentPolicy(policy);
       })
       .catch(() => {});
+    fetchMentionCandidatesApi()
+      .then((rows) => {
+        if (active) setMentionCandidates(rows);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -131,6 +151,7 @@ export function useInbox(initialThreadId?: string | null) {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
     });
+    socketRef.current = socket;
 
     socket.on('connect', () => {
       setIsLiveConnected(true);
@@ -139,6 +160,22 @@ export function useInbox(initialThreadId?: string | null) {
     socket.on('disconnect', () => {
       setIsLiveConnected(false);
     });
+
+    socket.on(
+      'inbox:thread_presence',
+      (payload: {
+        conversationId?: string;
+        viewers?: InboxPresenceViewer[];
+      }) => {
+        if (!payload?.conversationId) return;
+        setThreadPresenceById((prev) => ({
+          ...prev,
+          [payload.conversationId!]: Array.isArray(payload.viewers)
+            ? payload.viewers
+            : [],
+        }));
+      },
+    );
 
     socket.on(
       'inbox:conversation_updated',
@@ -167,6 +204,7 @@ export function useInbox(initialThreadId?: string | null) {
     );
 
     return () => {
+      socketRef.current = null;
       socket.disconnect();
       setIsLiveConnected(false);
     };
@@ -192,6 +230,35 @@ export function useInbox(initialThreadId?: string | null) {
   const activeConversation =
     conversations.find((c) => c.id === activeId) || conversations[0] || null;
 
+  const activeConversationId = activeConversation?.id || '';
+
+  // Join / leave active thread room on Socket.IO for live teammate collision detection
+  useEffect(() => {
+    const socket = socketRef.current;
+    if (!socket || !isLiveConnected || !activeConversationId) return;
+    socket.emit('inbox:join_thread', { conversationId: activeConversationId });
+    return () => {
+      socket.emit('inbox:leave_thread', { conversationId: activeConversationId });
+    };
+  }, [isLiveConnected, activeConversationId]);
+
+  const emitTyping = useCallback(
+    (isTyping: boolean) => {
+      const socket = socketRef.current;
+      if (!socket || !isLiveConnected || !activeConversationId) return;
+      socket.emit('inbox:typing', {
+        conversationId: activeConversationId,
+        isTyping,
+      });
+    },
+    [isLiveConnected, activeConversationId],
+  );
+
+  const activeOtherViewers = (
+    (activeConversationId && threadPresenceById[activeConversationId]) ||
+    []
+  ).filter((v) => !currentUserId || v.userId !== currentUserId);
+
   const selectConversation = useCallback(
     (id: string) => {
       setActiveId(id);
@@ -211,6 +278,7 @@ export function useInbox(initialThreadId?: string | null) {
       content: string,
       opts?: {
         isAiDrafted?: boolean;
+        isInternal?: boolean;
         templateId?: string;
         via?: 'inbox' | 'wa_me';
         logToTimeline?: boolean;
@@ -229,6 +297,7 @@ export function useInbox(initialThreadId?: string | null) {
         const updated = await sendInboxMessageApi(activeConversation.id, {
           content,
           isAiDrafted: opts?.isAiDrafted,
+          isInternal: opts?.isInternal,
           templateId: opts?.templateId,
           via: opts?.via,
           logToTimeline: opts?.logToTimeline,
@@ -246,6 +315,27 @@ export function useInbox(initialThreadId?: string | null) {
       }
     },
     [activeConversation],
+  );
+
+  const transcribeMessageAudio = useCallback(
+    async (conversationId: string, messageId: string) => {
+      setTranscribingMessageId(messageId);
+      setError(null);
+      try {
+        const updated = await transcribeInboxAudioMessageApi(
+          conversationId,
+          messageId,
+        );
+        setConversations((prev) =>
+          prev.map((c) => (c.id === updated.id ? updated : c)),
+        );
+      } catch (err) {
+        setError(getErrorMessage(err));
+      } finally {
+        setTranscribingMessageId(null);
+      }
+    },
+    [],
   );
 
   const toggleStatus = useCallback(
@@ -360,7 +450,12 @@ export function useInbox(initialThreadId?: string | null) {
     metaTemplates,
     aiAgentPolicy,
     setAiAgentPolicy,
+    mentionCandidates,
+    activeOtherViewers,
+    transcribingMessageId,
+    emitTyping,
     sendMessage,
+    transcribeMessageAudio,
     generateAiAssist,
     toggleStatus,
     toggleAutopilot,

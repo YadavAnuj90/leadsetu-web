@@ -1,10 +1,12 @@
 import { apiClient } from '@/lib/api-client';
 import type {
   Campaign,
+  CampaignAttachment,
   CampaignSegment,
   CampaignSegmentFilters,
   CampaignStats,
   CreateCampaignPayload,
+  CsvBroadcastRecipient,
 } from '@/types/contracts';
 
 export interface CampaignsListResponse {
@@ -48,9 +50,15 @@ export async function toggleCampaignRecipientOptOut(
 
 export interface PreviewAudienceResponse {
   targetSegment: CampaignSegment;
+  totalRawRows?: number;
+  invalidPhoneCount?: number;
+  duplicatePhoneCount?: number;
   totalMatched: number;
   willDispatchCount: number;
   excludedDndCount: number;
+  excludedFrequencyCapCount?: number;
+  estimatedMetaCostInr?: number;
+  isWithinIstBroadcastWindow?: boolean;
   sampleRecipients: Array<{
     id: string;
     name: string;
@@ -60,9 +68,38 @@ export interface PreviewAudienceResponse {
   }>;
 }
 
+export async function sendTestBroadcastApi(payload: {
+  phone: string;
+  messageBody: string;
+  sendMode?: 'text' | 'meta_template';
+  templateName?: string;
+  languageCode?: string;
+  templateBodyParams?: string[];
+  attachment?: CampaignAttachment;
+}): Promise<{
+  ok: boolean;
+  status: string;
+  deliveryProvider: string;
+  deliveryError: string;
+  renderedMessage: string;
+}> {
+  const { data } = await apiClient.post('/campaigns/send-test', payload);
+  return data;
+}
+
+export async function retryFailedCampaignApi(
+  campaignId: string,
+): Promise<Campaign> {
+  const { data } = await apiClient.post<Campaign>(
+    `/campaigns/${campaignId}/retry-failed`,
+  );
+  return data;
+}
+
 export async function previewCampaignAudience(payload: {
   targetSegment?: CampaignSegment;
   segmentFilters?: CampaignSegmentFilters;
+  csvRecipients?: CsvBroadcastRecipient[];
 }): Promise<PreviewAudienceResponse> {
   const { data } = await apiClient.post<PreviewAudienceResponse>(
     '/campaigns/preview-audience',

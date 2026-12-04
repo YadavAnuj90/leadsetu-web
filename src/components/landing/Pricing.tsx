@@ -57,7 +57,7 @@ const plans: PlanCardItem[] = [
     seatCount: 4,
     quotas: {
       seats: 'Up to 4 Seats',
-      aiCalls: '500 SetuAI / mo',
+      aiCalls: '300 AI Coins / mo',
       whatsapp: '1,000 WA / mo',
       storage: '512 MB Vault',
     },
@@ -70,7 +70,7 @@ const plans: PlanCardItem[] = [
       'IndiaMART, Justdial & HTTPS Webhook lead capture',
       'Rule-46 18% GST Invoices, Proforma Quotes & GSTR-1 / Tally CSV',
     ],
-    ctaLabel: 'Start 14-Day Free Trial',
+    ctaLabel: 'Start 12-Day Free Sandbox',
     ctaHref: '/signup?plan=starter',
   },
   {
@@ -85,7 +85,7 @@ const plans: PlanCardItem[] = [
     seatCount: 12,
     quotas: {
       seats: 'Up to 12 Seats',
-      aiCalls: '5,000 SetuAI / mo',
+      aiCalls: '1,500 AI Coins / mo',
       whatsapp: '10,000 WA / mo',
       storage: '2 GB Vault',
     },
@@ -99,7 +99,7 @@ const plans: PlanCardItem[] = [
       'B2B Buyer Self-Serve Portal, Dealer Beat & SLA Desk',
       'Anti-Data-Leak Phone Masking & Priority WhatsApp Support',
     ],
-    ctaLabel: 'Start 14-Day Free Trial',
+    ctaLabel: 'Start 12-Day Free Sandbox',
     ctaHref: '/signup?plan=growth',
     highlighted: true,
     badge: 'Most Popular for SMEs',
@@ -116,7 +116,7 @@ const plans: PlanCardItem[] = [
     seatCount: 50,
     quotas: {
       seats: 'Up to 50 Seats',
-      aiCalls: '50,000 SetuAI / mo',
+      aiCalls: '4,000 AI Coins / mo',
       whatsapp: '1,00,000 WA / mo',
       storage: '10 GB Vault',
     },
@@ -208,10 +208,10 @@ const whyUsAdvantages = [
 
 const topupPacks = [
   {
-    title: '+1,000 SetuAI Credits',
+    title: '+1,000 AI Coins Wallet',
     price: '₹499',
-    unit: 'Also available: +5,000 Scale Pack (₹1,999)',
-    desc: 'Extra LLM lead scoring, 24x7 AI Concierge replies, Voice-to-Quote & Document RAG actions anytime.',
+    unit: 'Also: +3,500 (₹1,499) · +10,000 (₹3,499) · 12-Mo Rollover',
+    desc: 'Prepaid Coin Wallet used only after Monthly Plan Coins finish. Opt-in toggles keep Auto-AI OFF until you approve.',
     icon: Bot,
     accent: 'text-[#0057FF] bg-blue-50 dark:bg-blue-950/60 dark:text-sky-400',
   },
@@ -347,11 +347,18 @@ const comparisonGroups: {
     category: 'SetuAI & Autonomous Revenue Engine',
     rows: [
       {
-        label: 'Monthly SetuAI Calls & Copilot Quota',
-        starter: '500 / mo',
-        growth: '5,000 / mo',
-        enterprise: '50,000 / mo',
+        label: 'Monthly AI Coins Allowance (Two-Bucket Rollover)',
+        starter: '300 Coins / mo',
+        growth: '1,500 Coins / mo',
+        enterprise: '4,000 Coins / mo',
         market: 'Paid AI Add-On',
+      },
+      {
+        label: 'Consent-First AI Controls (Zero Silent Background Burn)',
+        starter: true,
+        growth: true,
+        enterprise: true,
+        market: 'Auto-Charges / Overage',
       },
       {
         label: 'SetuAI Lead Intent Scoring & GSTIN Risk Check',
@@ -460,8 +467,8 @@ const comparisonGroups: {
 
 const faqs = [
   {
-    q: 'Do I need a credit card or UPI mandate to start the 14-day free trial?',
-    a: 'No. Create your DialMint workspace, connect your WhatsApp Business number, launch Instant Micro-Forms or Booking links, and test SetuAI + 18% GST invoicing for 14 days without entering any card or UPI details.',
+    q: 'Do I need a credit card or UPI mandate to start the 12-day free sandbox?',
+    a: 'No. Create your DialMint workspace, capture up to 100 CRM leads, launch Instant Forms, build Kanban deals & GST quotations, and test 25 free SetuAI Coins for 12 days without entering any card or UPI details. Pro WhatsApp Broadcasts, Workflows, and Progressive Auto-Dialing unlock on Starter or Growth.',
   },
   {
     q: 'How does DialMint replace paying separately for a CRM and a WhatsApp BSP?',
@@ -474,6 +481,10 @@ const faqs = [
   {
     q: 'Are GST Tax Invoices generated for my subscription for Input Tax Credit (ITC)?',
     a: 'Yes. Every subscription & top-up payment via Razorpay issues a compliant 18% GST Tax Invoice (SAC 998314 — automatic CGST+SGST for intra-state or IGST for inter-state SaaS purchases) with your company GSTIN directly inside Settings → Billing.',
+  },
+  {
+    q: 'How does DialMint bill AI Coins — will Auto-Transcribe or AI burn my credits silently?',
+    a: 'Never. All background AI automation (Auto-Transcribe voice notes, Auto-Summarize, 24x7 AI Autopilot) starts OFF by default until an Admin turns it ON. Every plan includes Monthly Plan Coins (Bucket A: 300 / 1,500 / 4,000, resets monthly), plus an optional Prepaid AI Coin Wallet (Bucket B: 12-month rollover) only touched after monthly coins run out. Core CRM & WhatsApp never stop at 0 Coins.',
   },
   {
     q: 'How do plan upgrades, proration credits, downgrades, or top-up packs work?',
@@ -776,7 +787,7 @@ export default function Pricing() {
           <span className="flex items-center gap-2 text-slate-900 dark:text-white">
             <ShieldCheck className="w-4 h-4 text-[#0057FF]" /> Included on every plan:
           </span>
-          <span>✓ 14-Day Free Trial (No Card)</span>
+          <span>✓ 12-Day Free Sandbox (No Card)</span>
           <span>✓ Zero Per-Seat Lock-In</span>
           <span>✓ Prorated Mid-Cycle Upgrades</span>
           <span>✓ Automated 18% GST ITC Invoices</span>

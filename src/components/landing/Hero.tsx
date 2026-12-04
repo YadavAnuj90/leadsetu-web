@@ -113,10 +113,10 @@ export default function Hero() {
             <p className="max-w-xl text-base sm:text-lg md:text-[19px] text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
               Where Hinglish AI speed meets B2B execution. Powered by{' '}
               <span className="font-semibold text-slate-950 dark:text-white">
-                SetuAI, Official WhatsApp Cloud &amp; GSTIN Guard
+                SetuAI, Progressive Auto-Dialer, WhatsApp Broadcast Studio &amp; GSTIN Guard
               </span>
-              , DialMint unifies your sales team, 18% GST billing, and support engineers in one
-              effortless OS — zero tool chaos.
+              , DialMint unifies your sales dialer, bulk WhatsApp blasts, 18% GST billing, and support
+              engineers in one effortless OS — zero tool chaos.
             </p>
 
             {/* Quick Navigation Pills */}
@@ -151,7 +151,7 @@ export default function Hero() {
 
               <div className="space-y-1">
                 <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                  #1 Rated AI CRM for WhatsApp Cloud, IndiaMART &amp; Rule-46 18% GST Billing
+                  #1 Rated AI CRM for Progressive Dialing, WhatsApp Broadcasts, IndiaMART &amp; 18% GST Billing
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-400">
                   Trusted by 500+ scaling B2B &amp; SME teams across India.

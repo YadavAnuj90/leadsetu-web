@@ -19,6 +19,7 @@ import {
   List,
   ArrowUpRight,
   Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import { useDeals } from '@/hooks/useDeals';
 import { FALLBACK_PIPELINE_STAGES, usePipelines } from '@/hooks/usePipelines';
@@ -65,6 +66,8 @@ export default function DealsPage() {
 
   const [showLostColumn, setShowLostColumn] = useState(false);
   const [highIntentOnly, setHighIntentOnly] = useState(false);
+  const [rottenOnly, setRottenOnly] = useState(false);
+  const [showForecastStrip, setShowForecastStrip] = useState(true);
   const [viewMode, setViewMode] = useState<'board' | 'table'>('board');
 
   useEffect(() => {
@@ -89,13 +92,16 @@ export default function DealsPage() {
     [activePipeline],
   );
 
-  const displayedDeals = useMemo(
-    () =>
-      highIntentOnly
-        ? deals.filter((d) => Number(d.aiScore ?? 0) >= 80)
-        : deals,
-    [deals, highIntentOnly],
-  );
+  const displayedDeals = useMemo(() => {
+    let list = deals;
+    if (highIntentOnly) {
+      list = list.filter((d) => Number(d.aiScore ?? 0) >= 80);
+    }
+    if (rottenOnly) {
+      list = list.filter((d) => Boolean(d.isRotten));
+    }
+    return list;
+  }, [deals, highIntentOnly, rottenOnly]);
 
   const stageDistribution = useMemo(() => {
     const visible = activeStages.filter((st) =>
@@ -340,6 +346,76 @@ export default function DealsPage() {
         })}
       </div>
 
+      {/* Weighted Revenue Forecast & Rotten Risk Strip */}
+      {showForecastStrip && (
+        <div className="bg-white dark:bg-[#0D1628] rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-white/[0.08] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="font-extrabold text-brand-navy dark:text-white inline-flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-brand-blue" />
+                3-Month Revenue Forecast
+              </span>
+              <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
+                Commit (≥70%): ₹{(stats.commitForecast || 0).toLocaleString('en-IN')}
+              </span>
+              <span className="px-2 py-0.5 rounded-lg bg-violet-500/10 text-violet-700 dark:text-violet-300 font-bold">
+                Weighted: ₹{stats.weightedForecast.toLocaleString('en-IN')}
+              </span>
+              <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-bold">
+                Best Case: ₹{(stats.bestCaseForecast || stats.openPipelineValue).toLocaleString('en-IN')}
+              </span>
+              {(stats.rottenCount || 0) > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setRottenOnly((v) => !v)}
+                  className="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold inline-flex items-center gap-1"
+                >
+                  <AlertTriangle className="w-3 h-3" />
+                  At-Risk Stalled: {stats.rottenCount} (₹{(stats.rottenValue || 0).toLocaleString('en-IN')})
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowForecastStrip(false)}
+              className="text-[11px] font-semibold text-slate-400 hover:text-slate-600"
+            >
+              Hide
+            </button>
+          </div>
+
+          {Array.isArray(stats.monthlyForecast) && stats.monthlyForecast.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {stats.monthlyForecast.map((m) => (
+                <div
+                  key={m.monthKey}
+                  className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2"
+                >
+                  <div>
+                    <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {m.label} ({m.dealCount} deals)
+                    </div>
+                    <div className="text-xs font-extrabold text-brand-navy dark:text-white tabular-nums mt-0.5">
+                      Weighted ₹{m.weightedValue.toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                  <div className="text-right text-[10px]">
+                    <div className="text-slate-400 tabular-nums">
+                      Raw ₹{m.rawValue.toLocaleString('en-IN')}
+                    </div>
+                    {m.rottenCount > 0 && (
+                      <div className="font-bold text-amber-600 dark:text-amber-400">
+                        {m.rottenCount} stalled
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Stage Revenue Distribution Bar */}
       {stageDistribution.some((s) => s.value > 0) && (
         <div className="bg-white dark:bg-[#0D1628] rounded-2xl px-4 py-2.5 border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center gap-2.5">
@@ -438,6 +514,29 @@ export default function DealsPage() {
           >
             <Sparkles className="w-3.5 h-3.5" /> AI 80+
           </button>
+
+          <button
+            type="button"
+            onClick={() => setRottenOnly((v) => !v)}
+            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
+              rottenOnly
+                ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            }`}
+            title="Show only stalled deals (5+ days no activity or past expected close)"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" /> Stalled ({stats.rottenCount || 0})
+          </button>
+
+          {!showForecastStrip && (
+            <button
+              type="button"
+              onClick={() => setShowForecastStrip(true)}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 whitespace-nowrap"
+            >
+              <TrendingUp className="w-3.5 h-3.5" /> Forecast
+            </button>
+          )}
 
           <button
             type="button"

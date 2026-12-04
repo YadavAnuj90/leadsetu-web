@@ -14,11 +14,14 @@ import {
   FileText,
   HardDrive,
   Loader2,
+  Lock,
   MessageSquare,
+  Mic,
   Phone,
   Plus,
   RefreshCw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Wallet,
   X,
@@ -31,7 +34,9 @@ import {
   createTopupRequestApi,
   fetchBillingSummaryApi,
   fetchBillingUsageApi,
+  updateAiControlPolicyApi,
   verifyBillingCheckoutPaymentApi,
+  type AiControlPolicy,
   type BillingCheckoutOrderResponse,
   type BillingSummaryResponse,
   type BillingUsageDashboardResponse,
@@ -80,6 +85,21 @@ export default function AiCreditsBillingPage() {
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [previewInvoice, setPreviewInvoice] =
     useState<SubscriptionInvoice | null>(null);
+  const [aiPolicy, setAiPolicy] = useState<AiControlPolicy>({
+    manualAiButtonsEnabled: true,
+    autoTranscribeVoiceNotes: false,
+    autoSummarizeInbound: false,
+    autoAiAutopilot: false,
+    autoPauseReserveCoins: 25,
+    perRepDailyCoinLimit: 50,
+  });
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [pendingToggleConfirm, setPendingToggleConfirm] = useState<{
+    key: 'autoTranscribeVoiceNotes' | 'autoSummarizeInbound' | 'autoAiAutopilot';
+    title: string;
+    warning: string;
+    coinNote: string;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,6 +117,9 @@ export default function AiCreditsBillingPage() {
       ]);
       setBilling(summaryRes);
       setUsage(usageRes);
+      if (usageRes?.aiCalls?.aiControlPolicy) {
+        setAiPolicy(usageRes.aiCalls.aiControlPolicy);
+      }
       if (walletRes) setCallingWallet(walletRes);
       const currentUser = useAuthStore.getState().user;
       if (currentUser) {
@@ -255,6 +278,44 @@ export default function AiCreditsBillingPage() {
     }
   };
 
+  const handleSaveAiPolicy = async (patch: Partial<AiControlPolicy>, msg?: string) => {
+    setSavingPolicy(true);
+    setError(null);
+    try {
+      const updated = await updateAiControlPolicyApi(patch);
+      setAiPolicy(updated);
+      setUsage((prev) =>
+        prev
+          ? {
+              ...prev,
+              aiCalls: { ...prev.aiCalls, aiControlPolicy: updated },
+            }
+          : prev,
+      );
+      setToast(msg || 'AI Coin safeguards & toggles updated.');
+      setTimeout(() => setToast(null), 4000);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSavingPolicy(false);
+    }
+  };
+
+  const handleToggleAutoSwitch = (
+    key: 'autoTranscribeVoiceNotes' | 'autoSummarizeInbound' | 'autoAiAutopilot',
+    meta: { title: string; warning: string; coinNote: string },
+  ) => {
+    const currentlyOn = aiPolicy[key];
+    if (currentlyOn) {
+      void handleSaveAiPolicy(
+        { [key]: false },
+        `${meta.title} switched OFF — zero background coin burn.`,
+      );
+      return;
+    }
+    setPendingToggleConfirm({ key, ...meta });
+  };
+
   const aiQuotaExceeded =
     Boolean(usage?.aiCalls) && (usage?.aiCalls.remaining ?? 0) <= 0;
 
@@ -339,18 +400,18 @@ export default function AiCreditsBillingPage() {
             <div className="p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/25 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-extrabold text-brand-navy dark:text-white inline-flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-indigo-600" /> SetuAI Credits
+                  <Sparkles className="w-4 h-4 text-indigo-600" /> Two-Bucket AI Coins
                 </span>
-                {usage.aiCalls.addonBalance > 0 && (
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                    +{usage.aiCalls.addonBalance.toLocaleString('en-IN')} Top-Up Added
+                {(usage.aiCalls.walletCoinsRemaining ?? usage.aiCalls.addonBalance) > 0 && (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                    +{(usage.aiCalls.walletCoinsRemaining ?? usage.aiCalls.addonBalance).toLocaleString('en-IN')} Rollover Wallet
                   </span>
                 )}
               </div>
               <div className="text-2xl font-extrabold text-brand-navy dark:text-white">
                 {usage.aiCalls.remaining.toLocaleString('en-IN')}{' '}
                 <span className="text-xs font-semibold text-slate-500">
-                  credits left (of {usage.aiCalls.limit.toLocaleString('en-IN')})
+                  total Coins left
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -365,9 +426,19 @@ export default function AiCreditsBillingPage() {
                   style={{ width: `${usage.aiCalls.pct}%` }}
                 />
               </div>
-              <div className="text-[11px] text-slate-500 flex justify-between">
-                <span>Used: {usage.aiCalls.used.toLocaleString('en-IN')}</span>
-                <span>Est. ₹{usage.aiCalls.estimatedCostInr.toLocaleString('en-IN')}</span>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[10px]">
+                <div className="rounded-lg bg-white/80 dark:bg-white/5 px-2.5 py-1.5 border border-indigo-200/60 dark:border-white/10">
+                  <div className="text-slate-400 font-semibold">Bucket A · Plan Monthly</div>
+                  <div className="font-extrabold text-brand-navy dark:text-white">
+                    {(usage.aiCalls.planCoinsRemaining ?? Math.max(0, usage.aiCalls.baseIncluded - usage.aiCalls.used)).toLocaleString('en-IN')} / {usage.aiCalls.baseIncluded.toLocaleString('en-IN')}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white/80 dark:bg-white/5 px-2.5 py-1.5 border border-emerald-200/70 dark:border-white/10">
+                  <div className="text-slate-400 font-semibold">Bucket B · Top-Up Rollover</div>
+                  <div className="font-extrabold text-emerald-700 dark:text-emerald-300">
+                    {(usage.aiCalls.walletCoinsRemaining ?? usage.aiCalls.addonBalance).toLocaleString('en-IN')} Coins
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -532,6 +603,265 @@ export default function AiCreditsBillingPage() {
             )}
           </div>
         )}
+
+        {/* Consent-First AI Coin Controls + Rate Card & Ledger */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold text-brand-navy dark:text-white flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                  <span>Consent-First AI Controls (Zero Surprise Coin Burn)</span>
+                </h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  All background automation starts <strong>OFF</strong> by default. Turn ON only what your team explicitly wants.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                <Lock className="w-3 h-3" /> Opt-In Only
+              </span>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#0D1628] border border-slate-200/70 dark:border-white/10">
+                <div>
+                  <div className="font-bold text-brand-navy dark:text-white">
+                    Manual AI Action Buttons (Smart Draft, Summary, Transcribe Button)
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Deducts Coins only when a rep clicks an AI button (1–4 Coins).
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!canManageBilling || savingPolicy}
+                  onClick={() =>
+                    void handleSaveAiPolicy({
+                      manualAiButtonsEnabled: !aiPolicy.manualAiButtonsEnabled,
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-50 ${
+                    aiPolicy.manualAiButtonsEnabled
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {aiPolicy.manualAiButtonsEnabled ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#0D1628] border border-slate-200/70 dark:border-white/10">
+                <div>
+                  <div className="font-bold text-brand-navy dark:text-white flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5 text-emerald-600" />
+                    Auto-Transcribe Inbound WhatsApp Voice Notes
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    When ON, clips &gt;2s automatically transcribe on arrival (~4 Coins/min). Leave OFF to transcribe only when clicked.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!canManageBilling || savingPolicy}
+                  onClick={() =>
+                    handleToggleAutoSwitch('autoTranscribeVoiceNotes', {
+                      title: 'Auto-Transcribe Voice Notes',
+                      warning:
+                        'Every inbound WhatsApp voice clip (>2s) will be transcribed automatically on arrival.',
+                      coinNote: '4 Coins / min (skips short mic taps; pauses cleanly below Reserve)',
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-50 ${
+                    aiPolicy.autoTranscribeVoiceNotes
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {aiPolicy.autoTranscribeVoiceNotes ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#0D1628] border border-slate-200/70 dark:border-white/10">
+                <div>
+                  <div className="font-bold text-brand-navy dark:text-white">
+                    Auto-Summarize &amp; Draft on Inbound Buyer Messages
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Automatically skips low-signal noise (&ldquo;ok&rdquo;, &ldquo;ji&rdquo;, &ldquo;hi&rdquo;, emojis). Uses 1–2 Coins when buyer sends real queries.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!canManageBilling || savingPolicy}
+                  onClick={() =>
+                    handleToggleAutoSwitch('autoSummarizeInbound', {
+                      title: 'Auto-Summarize Inbound Messages',
+                      warning:
+                        'Incoming commercial messages (>=4 words) will trigger automatic AI summary & suggested draft.',
+                      coinNote: '1–2 Coins per qualified reply (acks & greetings are filtered free)',
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-50 ${
+                    aiPolicy.autoSummarizeInbound
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {aiPolicy.autoSummarizeInbound ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#0D1628] border border-slate-200/70 dark:border-white/10">
+                <div>
+                  <div className="font-bold text-brand-navy dark:text-white">
+                    24×7 AI Autopilot Auto-Replies
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Allows AI Concierge to reply automatically when Inbox Concierge is in Autopilot mode (2 Coins/reply).
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!canManageBilling || savingPolicy}
+                  onClick={() =>
+                    handleToggleAutoSwitch('autoAiAutopilot', {
+                      title: '24x7 AI Autopilot Auto-Replies',
+                      warning:
+                        'SetuAI Concierge will dispatch automated replies on active Autopilot threads.',
+                      coinNote: '2 Coins per automated reply (stops at Reserve floor)',
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors disabled:opacity-50 ${
+                    aiPolicy.autoAiAutopilot
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {aiPolicy.autoAiAutopilot ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            </div>
+
+            {/* Reserve Floor & Per-Rep Daily Cap */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 items-end">
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                  Auto-AI Reserve Floor (Coins)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  value={aiPolicy.autoPauseReserveCoins}
+                  onChange={(e) =>
+                    setAiPolicy((prev) => ({
+                      ...prev,
+                      autoPauseReserveCoins: Math.max(0, Number(e.target.value || 0)),
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628] text-xs font-bold text-brand-navy dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                  Per-Rep Daily Cap (Coins)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  value={aiPolicy.perRepDailyCoinLimit}
+                  onChange={(e) =>
+                    setAiPolicy((prev) => ({
+                      ...prev,
+                      perRepDailyCoinLimit: Math.max(0, Number(e.target.value || 0)),
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D1628] text-xs font-bold text-brand-navy dark:text-white"
+                />
+              </div>
+              {canManageBilling && (
+                <button
+                  type="button"
+                  disabled={savingPolicy}
+                  onClick={() =>
+                    void handleSaveAiPolicy(
+                      {
+                        autoPauseReserveCoins: aiPolicy.autoPauseReserveCoins,
+                        perRepDailyCoinLimit: aiPolicy.perRepDailyCoinLimit,
+                      },
+                      'Saved Auto-AI Reserve & Rep Daily Coin Cap.',
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-xl bg-brand-navy dark:bg-brand-blue text-white text-xs font-extrabold hover:opacity-90 disabled:opacity-50"
+                >
+                  {savingPolicy ? 'Saving...' : 'Save Safeguards'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0D1628] space-y-4">
+            <div>
+              <h3 className="text-sm font-extrabold text-brand-navy dark:text-white">
+                Transparent Coin Rate Card
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Bucket A (Plan Monthly) deducts first. Bucket B (Rollover Top-Up) never expires on renewal.
+              </p>
+            </div>
+            <div className="space-y-1.5 text-xs">
+              {[
+                ['Smart Draft / Summary / Lead Score', '1 Coin'],
+                ['24x7 AI Autopilot Auto-Reply (if ON)', '2 Coins'],
+                ['Voice-to-Quote / Dealer RFQ AI', '3 Coins'],
+                ['Voice Note Audio Transcript', '4 Coins / min'],
+                ['Full Call Recording BANT Audit', '6 Coins / min'],
+              ].map(([label, rate]) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/10"
+                >
+                  <span className="font-medium text-slate-700 dark:text-slate-200">
+                    {label}
+                  </span>
+                  <span className="font-extrabold text-indigo-600 dark:text-indigo-300 shrink-0">
+                    {rate}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {usage?.aiCalls.aiCoinLedger && usage.aiCalls.aiCoinLedger.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Recent AI Coin Ledger
+                </div>
+                <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
+                  {usage.aiCalls.aiCoinLedger.slice(0, 8).map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/10"
+                    >
+                      <span className="truncate text-slate-700 dark:text-slate-200">
+                        {entry.detail || entry.action}
+                      </span>
+                      <span
+                        className={`font-mono font-bold shrink-0 ${
+                          entry.coins >= 0
+                            ? 'text-emerald-600 dark:text-emerald-300'
+                            : 'text-rose-600 dark:text-rose-300'
+                        }`}
+                      >
+                        {entry.coins >= 0 ? `+${entry.coins}` : entry.coins} ({entry.source})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* Top-Up Packs Grid */}
         <div className="space-y-3 pt-2">
@@ -831,6 +1161,64 @@ export default function AiCreditsBillingPage() {
                     <ShieldCheck className="w-4 h-4" />
                   )}
                   Pay ₹{checkoutOrder.pricing.totalAmount.toLocaleString('en-IN')} &amp; Add Credits
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingToggleConfirm && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#0D1628] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-gradient-to-r from-indigo-950 to-brand-navy text-white flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-300" />
+                <h3 className="text-sm font-extrabold">
+                  Confirm Opt-In: {pendingToggleConfirm.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingToggleConfirm(null)}
+                className="p-1 rounded-lg hover:bg-white/10 text-slate-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-3 text-xs">
+              <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                {pendingToggleConfirm.warning}
+              </p>
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 font-semibold">
+                {pendingToggleConfirm.coinNote}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Reserve Protection is active at{' '}
+                <strong>{aiPolicy.autoPauseReserveCoins} Coins</strong> — background automation automatically pauses if your balance reaches the floor.
+              </p>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingToggleConfirm(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold text-slate-600 dark:text-slate-300"
+                >
+                  Keep OFF
+                </button>
+                <button
+                  type="button"
+                  disabled={savingPolicy}
+                  onClick={() => {
+                    const target = pendingToggleConfirm;
+                    setPendingToggleConfirm(null);
+                    void handleSaveAiPolicy(
+                      { [target.key]: true },
+                      `${target.title} enabled (Protected by ${aiPolicy.autoPauseReserveCoins} Coin Reserve).`,
+                    );
+                  }}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold disabled:opacity-50"
+                >
+                  Confirm &amp; Enable
                 </button>
               </div>
             </div>

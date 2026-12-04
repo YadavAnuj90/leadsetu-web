@@ -4,6 +4,7 @@ import type {
   ChatAttachment,
   Conversation,
   InboxCrmEntitiesResponse,
+  InboxMentionCandidate,
   LinkedCrmEntityType,
   MetaApprovedTemplate,
   WhatsAppCloudConfig,
@@ -226,6 +227,7 @@ export async function sendInboxMessageApi(
   payload: {
     content?: string;
     isAiDrafted?: boolean;
+    isInternal?: boolean;
     templateId?: string;
     via?: 'inbox' | 'wa_me';
     logToTimeline?: boolean;
@@ -241,6 +243,25 @@ export async function sendInboxMessageApi(
   const { data } = await apiClient.post<Conversation>(
     `/inbox/${conversationId}/messages`,
     payload,
+  );
+  return data;
+}
+
+export async function fetchMentionCandidatesApi(): Promise<
+  InboxMentionCandidate[]
+> {
+  const { data } = await apiClient.get<InboxMentionCandidate[]>(
+    '/inbox/mention-candidates',
+  );
+  return data;
+}
+
+export async function transcribeInboxAudioMessageApi(
+  conversationId: string,
+  messageId: string,
+): Promise<Conversation> {
+  const { data } = await apiClient.post<Conversation>(
+    `/inbox/${conversationId}/messages/${messageId}/transcribe`,
   );
   return data;
 }

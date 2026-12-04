@@ -472,6 +472,9 @@ export interface PowerQueueLeadItem {
   lastCallOutcome: string;
   isDueNow: boolean;
   queueBucket: 'due_retry' | 'fresh' | 'scheduled_later';
+  whatsappCallPermitted?: boolean;
+  whatsappPermissionStatus?: string;
+  lockedByMe?: boolean;
 }
 
 export interface PowerQueueResponse {
@@ -483,6 +486,19 @@ export interface PowerQueueResponse {
     rnrRetryPendingCount: number;
     dndCount: number;
     completedTodayCount: number;
+    connectedTodayCount?: number;
+    todayTalkSeconds?: number;
+    todayConnectRatePct?: number;
+    lockedByOthersCount?: number;
+    blacklistCount?: number;
+  };
+  guardrailStatus?: {
+    blacklistCount: number;
+    scheduleEnabled: boolean;
+    dialingAllowedNow: boolean;
+    code: 'ALLOWED' | 'OUTSIDE_HOURS' | 'NON_WORKING_DAY' | 'HOLIDAY';
+    reason: string;
+    istTime: string;
   };
 }
 
@@ -493,6 +509,7 @@ export interface PowerDialOutcomePayload {
   notes?: string;
   callbackAt?: string;
   sendWhatsAppOnRnr?: boolean;
+  callChannel?: 'sim_mobile' | 'whatsapp_voice' | 'cloud_telephony';
 }
 
 export interface PowerDialOutcomeResponse {
@@ -524,13 +541,105 @@ export interface PowerDialOutcomeResponse {
 export async function fetchPowerQueueApi(params?: {
   onlyDue?: boolean;
   limit?: number;
+  source?: string;
+  city?: string;
+  minAiScore?: number;
+  bucket?: 'all' | 'due_retry' | 'fresh';
 }): Promise<PowerQueueResponse> {
   const { data } = await apiClient.get<PowerQueueResponse>('/calls/power-queue', {
     params: {
       ...(params?.onlyDue !== undefined ? { onlyDue: String(params.onlyDue) } : {}),
       ...(params?.limit ? { limit: params.limit } : {}),
+      ...(params?.source && params.source !== 'all' ? { source: params.source } : {}),
+      ...(params?.city?.trim() ? { city: params.city.trim() } : {}),
+      ...(params?.minAiScore && params.minAiScore > 0 ? { minAiScore: params.minAiScore } : {}),
+      ...(params?.bucket && params.bucket !== 'all' ? { bucket: params.bucket } : {}),
     },
   });
+  return data;
+}
+
+export async function claimPowerQueueLeadApi(
+  leadId: string,
+  ttlSeconds = 300,
+): Promise<{
+  claimed: boolean;
+  leadId: string;
+  lockedByName: string;
+  expiresAt: string;
+}> {
+  const { data } = await apiClient.post('/calls/power-queue/claim', {
+    leadId,
+    ttlSeconds,
+  });
+  return data;
+}
+
+export async function releasePowerQueueLockApi(
+  leadId?: string,
+): Promise<{ released: boolean; modifiedCount: number }> {
+  const { data } = await apiClient.post(
+    '/calls/power-queue/release',
+    leadId ? { leadId } : {},
+  );
+  return data;
+}
+
+export type CloudTelephonyProvider = 'exotel' | 'tata_tele' | 'twilio';
+
+export interface CloudTelephonyConfigResponse {
+  enabled: boolean;
+  configured: boolean;
+  provider: CloudTelephonyProvider;
+  supportedProviders: Array<{
+    provider: CloudTelephonyProvider;
+    displayName: string;
+  }>;
+  accountSid: string;
+  subdomain: string;
+  callerId: string;
+  defaultAgentPhone: string;
+  apiKeyMask: string;
+  apiTokenMask: string;
+  webhookUrlPath: string;
+  lastCallAt: string;
+}
+
+export async function fetchCloudTelephonyConfigApi(): Promise<CloudTelephonyConfigResponse> {
+  const { data } = await apiClient.get<CloudTelephonyConfigResponse>(
+    '/calls/telephony/config',
+  );
+  return data;
+}
+
+export async function updateCloudTelephonyConfigApi(payload: {
+  provider: CloudTelephonyProvider;
+  enabled: boolean;
+  accountSid?: string;
+  subdomain?: string;
+  callerId?: string;
+  defaultAgentPhone?: string;
+  apiKey?: string;
+  apiToken?: string;
+}): Promise<CloudTelephonyConfigResponse> {
+  const { data } = await apiClient.post<CloudTelephonyConfigResponse>(
+    '/calls/telephony/config',
+    payload,
+  );
+  return data;
+}
+
+export async function initiateBridgeDialApi(payload: {
+  leadId: string;
+  agentPhone?: string;
+  provider?: CloudTelephonyProvider;
+}): Promise<{
+  callId: string;
+  provider: CloudTelephonyProvider;
+  providerCallSid: string;
+  status: 'queued' | 'ringing' | 'failed';
+}> {
+  const { data } = await apiClient.post('/calls/dial-bridge', payload);
   return data;
 }
 
@@ -631,5 +740,101 @@ export async function createTaskFromCallAiApi(
     call: CallHistoryEntry;
     taskId: string;
   }>(`/calls/${callId}/ai-create-task`, title ? { title } : {});
+  return data;
+}
+
+export interface CallingBlacklistEntry {
+  id: string;
+  phone: string;
+  normalizedPhone: string;
+  last10: string;
+  name: string;
+  reason: string;
+  source: 'manual' | 'csv_import' | 'dialer_dnd' | 'campaign_opt_out';
+  addedByName: string;
+  createdAt: string;
+}
+
+export interface CallingHolidayEntry {
+  date: string;
+  name: string;
+}
+
+export interface CallingScheduleConfig {
+  enabled: boolean;
+  timezone: string;
+  startHour: string;
+  endHour: string;
+  workingDays: number[];
+  blockHolidays: boolean;
+  applyToDialer: boolean;
+  applyToCampaigns: boolean;
+  holidays: CallingHolidayEntry[];
+  updatedAt?: string;
+  updatedByEmail?: string;
+}
+
+export interface CallingScheduleStatus {
+  allowed: boolean;
+  code: 'ALLOWED' | 'OUTSIDE_HOURS' | 'NON_WORKING_DAY' | 'HOLIDAY';
+  reason: string;
+  holidayName?: string;
+  istDate: string;
+  istTime: string;
+  istDayOfWeek: number;
+}
+
+export async function fetchBlacklistEntriesApi(
+  search?: string,
+): Promise<{ total: number; data: CallingBlacklistEntry[] }> {
+  const { data } = await apiClient.get<{
+    total: number;
+    data: CallingBlacklistEntry[];
+  }>('/calls/guardrails/blacklist', {
+    params: search?.trim() ? { search: search.trim() } : undefined,
+  });
+  return data;
+}
+
+export async function addBlacklistEntriesApi(payload: {
+  phone?: string;
+  name?: string;
+  reason?: string;
+  entries?: Array<{ phone: string; name?: string; reason?: string }>;
+}): Promise<{
+  addedCount: number;
+  updatedCount: number;
+  skippedInvalid: number;
+  total: number;
+}> {
+  const { data } = await apiClient.post('/calls/guardrails/blacklist', payload);
+  return data;
+}
+
+export async function removeBlacklistEntryApi(
+  id: string,
+  unblockLead = true,
+): Promise<{ ok: boolean; id: string }> {
+  const { data } = await apiClient.delete(`/calls/guardrails/blacklist/${id}`, {
+    params: { unblockLead: unblockLead ? 'true' : 'false' },
+  });
+  return data;
+}
+
+export async function fetchCallingScheduleApi(): Promise<{
+  schedule: CallingScheduleConfig;
+  status: CallingScheduleStatus;
+}> {
+  const { data } = await apiClient.get('/calls/guardrails/schedule');
+  return data;
+}
+
+export async function updateCallingScheduleApi(
+  payload: Partial<CallingScheduleConfig>,
+): Promise<{
+  schedule: CallingScheduleConfig;
+  status: CallingScheduleStatus;
+}> {
+  const { data } = await apiClient.post('/calls/guardrails/schedule', payload);
   return data;
 }

@@ -84,7 +84,12 @@ function InboxPageContent() {
     metaTemplates,
     aiAgentPolicy,
     setAiAgentPolicy,
+    mentionCandidates,
+    activeOtherViewers,
+    transcribingMessageId,
+    emitTyping,
     sendMessage,
+    transcribeMessageAudio,
     generateAiAssist,
     toggleStatus,
     toggleAutopilot,
@@ -208,6 +213,11 @@ function InboxPageContent() {
               <>
                 <MessageThread
                   conversation={activeConversation}
+                  otherViewers={activeOtherViewers}
+                  transcribingMessageId={transcribingMessageId}
+                  onTranscribeAudio={(messageId) => {
+                    void transcribeMessageAudio(activeConversation.id, messageId);
+                  }}
                   onBackToList={() => setMobilePane('list')}
                   onToggleStatus={toggleStatus}
                   onOpenLinkModal={() => setLinkModalOpen(true)}
@@ -271,6 +281,8 @@ function InboxPageContent() {
                   conversation={activeConversation}
                   agentName={user?.name}
                   aiSuggestedReply={activeConversation.aiSuggestedReply}
+                  mentionCandidates={mentionCandidates}
+                  onTypingChange={emitTyping}
                   isSending={isSending}
                   isGeneratingAi={isGeneratingAi}
                   externalDraft={composerDraft}

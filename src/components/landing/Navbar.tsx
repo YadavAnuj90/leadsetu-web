@@ -272,7 +272,7 @@ export default function Navbar() {
                             onClick={() => setOpenMenu(null)}
                             className="text-xs font-bold text-sky-400 flex items-center gap-1 hover:underline"
                           >
-                            Start 14-Day Trial <ArrowRight className="w-3 h-3" />
+                            Start 12-Day Sandbox <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>
                       </div>

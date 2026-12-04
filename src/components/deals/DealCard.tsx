@@ -9,6 +9,7 @@ import {
   Sparkles,
   GripVertical,
   User,
+  AlertTriangle,
 } from 'lucide-react';
 import CallMobileButton from '@/components/calling/CallMobileButton';
 import WhatsAppActionButton from '@/components/inbox/WhatsAppActionButton';
@@ -57,8 +58,25 @@ export default function DealCard({
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', deal.id);
       }}
-      className="group relative bg-white dark:bg-[#0F1B33] rounded-2xl p-3.5 border border-slate-200/85 dark:border-white/[0.08] shadow-xs hover:shadow-xl hover:border-brand-blue/50 dark:hover:border-sky-400/40 transition-all duration-150 cursor-grab active:cursor-grabbing space-y-2.5"
+      className={`group relative bg-white dark:bg-[#0F1B33] rounded-2xl p-3.5 border shadow-xs hover:shadow-xl hover:border-brand-blue/50 dark:hover:border-sky-400/40 transition-all duration-150 cursor-grab active:cursor-grabbing space-y-2.5 ${
+        deal.isRotten
+          ? 'border-amber-400/80 dark:border-amber-500/45 ring-1 ring-amber-400/20'
+          : 'border-slate-200/85 dark:border-white/[0.08]'
+      }`}
     >
+      {deal.isRotten && (
+        <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-amber-500/12 dark:bg-amber-500/15 border border-amber-500/30 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1">
+            <AlertTriangle className="w-3 h-3 shrink-0" />
+            <span>
+              {deal.isPastExpectedClose
+                ? 'Expected Close Passed'
+                : `Stalled ${deal.staleDays || 5}d No Activity`}
+            </span>
+          </span>
+          <span>Follow Up</span>
+        </div>
+      )}
       {/* Top Row: Subtle Drag Grip + Title + Unified AI Score */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">

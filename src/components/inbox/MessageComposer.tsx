@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Link2,
   Loader2,
+  Lock,
   Mic,
   Paperclip,
   RefreshCw,
@@ -22,6 +23,7 @@ import { useWhatsAppUiStore } from '@/store/whatsapp-ui.store';
 import type {
   ChatAttachment,
   Conversation,
+  InboxMentionCandidate,
   MetaApprovedTemplate,
   WhatsAppCloudConfig,
   WhatsAppTemplate,
@@ -31,6 +33,8 @@ interface MessageComposerProps {
   conversation: Conversation;
   agentName?: string;
   aiSuggestedReply?: string;
+  mentionCandidates?: InboxMentionCandidate[];
+  onTypingChange?: (isTyping: boolean) => void;
   isSending?: boolean;
   isGeneratingAi?: boolean;
   externalDraft?: {
@@ -52,6 +56,7 @@ interface MessageComposerProps {
     content: string,
     opts?: {
       isAiDrafted?: boolean;
+      isInternal?: boolean;
       templateId?: string;
       via?: 'inbox' | 'wa_me';
       logToTimeline?: boolean;
@@ -70,6 +75,8 @@ export default function MessageComposer({
   conversation,
   agentName,
   aiSuggestedReply,
+  mentionCandidates = [],
+  onTypingChange,
   isSending = false,
   isGeneratingAi = false,
   externalDraft,
@@ -84,6 +91,9 @@ export default function MessageComposer({
   const { templates, templatesLoading, loadTemplates } = useWhatsAppUiStore();
   const [text, setText] = useState('');
   const [usedAi, setUsedAi] = useState(false);
+  const [whisperMode, setWhisperMode] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [aiLang, setAiLang] = useState<'hinglish' | 'english' | 'hindi'>('hinglish');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
   const [attachment, setAttachment] = useState<ChatAttachment | null>(null);
@@ -178,11 +188,47 @@ export default function MessageComposer({
     setText(tpl.bodyText);
   };
 
+  const filteredMentionCandidates = useMemo(() => {
+    if (mentionQuery === null) return [];
+    const q = mentionQuery.toLowerCase();
+    return mentionCandidates
+      .filter(
+        (m) =>
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.handle.toLowerCase().includes(q),
+      )
+      .slice(0, 6);
+  }, [mentionCandidates, mentionQuery]);
+
+  const insertMention = (candidate: InboxMentionCandidate) => {
+    const replaced = text.replace(/@([a-zA-Z0-9._-]*)$/, `@${candidate.handle} `);
+    setText(replaced);
+    setMentionQuery(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+    };
+  }, []);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim() && !attachment && !selectedMetaTpl) return;
 
-    if (selectedMetaTpl) {
+    if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+    onTypingChange?.(false);
+    setMentionQuery(null);
+
+    if (whisperMode) {
+      if (!text.trim()) return;
+      await onSend(text.trim(), {
+        isInternal: true,
+        via: 'inbox',
+        logToTimeline: true,
+      });
+    } else if (selectedMetaTpl) {
       let renderedPreview = selectedMetaTpl.bodyText;
       metaParams.forEach((val, idx) => {
         renderedPreview = renderedPreview.replace(
@@ -265,7 +311,7 @@ export default function MessageComposer({
                 ) : (
                   <RefreshCw className="w-3 h-3" />
                 )}
-                <span>Regenerate</span>
+                <span>Regenerate · 1 Coin</span>
               </button>
             )}
             <button
@@ -465,6 +511,71 @@ export default function MessageComposer({
         </div>
       )}
 
+      {/* Composer Mode Toggle + @mention Teammate Picker */}
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-white/10 p-0.5 text-[11px] font-bold">
+          <button
+            type="button"
+            onClick={() => {
+              setWhisperMode(false);
+              setMentionQuery(null);
+            }}
+            className={`px-2.5 py-1 rounded-lg transition-colors ${
+              !whisperMode
+                ? 'bg-white dark:bg-[#152440] text-brand-navy dark:text-white shadow-xs'
+                : 'text-slate-500 dark:text-slate-300 hover:text-brand-navy'
+            }`}
+          >
+            Reply to Buyer
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWhisperMode(true);
+              setSelectedMetaTpl(null);
+              setAttachment(null);
+              onTypingChange?.(false);
+            }}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg transition-colors ${
+              whisperMode
+                ? 'bg-amber-500 text-white shadow-xs'
+                : 'text-amber-700 dark:text-amber-300 hover:bg-amber-500/10'
+            }`}
+          >
+            <Lock className="w-3 h-3" />
+            <span>Internal Whisper (@mention)</span>
+          </button>
+        </div>
+        {whisperMode && (
+          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+            Team-only note — invisible to buyer. Type <code className="font-bold">@</code> to notify a teammate.
+          </span>
+        )}
+
+        {whisperMode && filteredMentionCandidates.length > 0 && (
+          <div className="absolute left-0 bottom-full mb-2 w-72 rounded-2xl bg-white dark:bg-[#111D33] border border-amber-300 dark:border-amber-500/40 shadow-xl p-1.5 z-40">
+            <div className="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              Mention Teammate
+            </div>
+            {filteredMentionCandidates.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => insertMention(c)}
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs hover:bg-amber-50 dark:hover:bg-amber-500/15 transition-colors"
+              >
+                <span className="font-bold text-brand-navy dark:text-white truncate">
+                  {c.name}
+                </span>
+                <span className="text-[10px] font-mono text-amber-700 dark:text-amber-300 shrink-0">
+                  @{c.handle}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Input Row */}
       <form onSubmit={handleSubmit} className="flex items-center gap-1.5 sm:gap-2">
         <input
@@ -474,42 +585,82 @@ export default function MessageComposer({
           onChange={handleFileChange}
           className="hidden"
         />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          title="Attach PDF or Image"
-          className="p-2.5 sm:p-3 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#111D33] text-slate-600 dark:text-slate-300 hover:text-brand-blue hover:border-brand-blue transition-colors shrink-0"
-        >
-          <Paperclip className="w-4 h-4" />
-        </button>
+        {!whisperMode && (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            title="Attach PDF or Image"
+            className="p-2.5 sm:p-3 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#111D33] text-slate-600 dark:text-slate-300 hover:text-brand-blue hover:border-brand-blue transition-colors shrink-0"
+          >
+            <Paperclip className="w-4 h-4" />
+          </button>
+        )}
 
         <input
           type="text"
           value={text}
-          readOnly={Boolean(selectedMetaTpl)}
+          readOnly={!whisperMode && Boolean(selectedMetaTpl)}
           onChange={(e) => {
-            setText(e.target.value);
-            if (!e.target.value) setSelectedTemplateId('');
+            const val = e.target.value;
+            setText(val);
+            if (!val) setSelectedTemplateId('');
+
+            if (whisperMode) {
+              const mentionMatch = val.match(/@([a-zA-Z0-9._-]*)$/);
+              setMentionQuery(mentionMatch ? mentionMatch[1] : null);
+            } else {
+              setMentionQuery(null);
+              if (onTypingChange) {
+                onTypingChange(Boolean(val.trim()));
+                if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+                if (val.trim()) {
+                  typingTimerRef.current = setTimeout(() => {
+                    onTypingChange(false);
+                  }, 2500);
+                }
+              }
+            }
           }}
           placeholder={
-            attachment
-              ? 'Add optional caption for PDF / image...'
-              : 'Type a WhatsApp reply or pick a template above...'
+            whisperMode
+              ? 'Write internal team whisper... use @name to tag a colleague'
+              : attachment
+                ? 'Add optional caption for PDF / image...'
+                : 'Type a WhatsApp reply or pick a template above...'
           }
-          className="min-w-0 flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-brand-navy dark:bg-[#111D33] dark:border-white/15 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#152440] focus:border-brand-blue"
+          className={`min-w-0 flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm focus:outline-none ${
+            whisperMode
+              ? 'bg-amber-50/80 border border-amber-300 text-amber-950 placeholder:text-amber-700/60 dark:bg-amber-950/30 dark:border-amber-500/40 dark:text-amber-100 focus:border-amber-500'
+              : 'bg-slate-50 border border-slate-200 text-brand-navy dark:bg-[#111D33] dark:border-white/15 dark:text-white focus:bg-white dark:focus:bg-[#152440] focus:border-brand-blue'
+          }`}
         />
         <button
           type="submit"
-          disabled={isSending || (!text.trim() && !attachment && !selectedMetaTpl)}
-          className="btn-primary-brand px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 sm:gap-2 disabled:opacity-50 shrink-0 whitespace-nowrap"
+          disabled={
+            isSending ||
+            (whisperMode
+              ? !text.trim()
+              : !text.trim() && !attachment && !selectedMetaTpl)
+          }
+          className={`px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 sm:gap-2 disabled:opacity-50 shrink-0 whitespace-nowrap ${
+            whisperMode
+              ? 'bg-amber-600 hover:bg-amber-700 shadow-sm'
+              : 'btn-primary-brand'
+          }`}
         >
           {isSending ? (
             <Loader2 className="w-4 h-4 animate-spin" />
+          ) : whisperMode ? (
+            <Lock className="w-4 h-4" />
           ) : (
             <Send className="w-4 h-4" />
           )}
           <span className="hidden sm:inline">
-            {selectedMetaTpl ? 'Send Template' : 'Send'}
+            {whisperMode
+              ? 'Post Whisper'
+              : selectedMetaTpl
+                ? 'Send Template'
+                : 'Send'}
           </span>
         </button>
       </form>

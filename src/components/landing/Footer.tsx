@@ -23,7 +23,7 @@ const footerLinks = {
     { label: 'Instant Forms & Booking', href: '/#features' },
     { label: 'GST & Razorpay Collect', href: '/#integrations' },
     { label: 'Pricing & Plan Compare', href: '/pricing#compare' },
-    { label: 'Start 14-Day Free Trial', href: '/signup' },
+    { label: 'Start 12-Day Free Sandbox', href: '/signup' },
   ],
   Company: [
     { label: 'About Us', href: '/company' },
@@ -200,7 +200,7 @@ export default function Footer() {
                 href="/signup"
                 className="px-4 py-2 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#E42527] to-[#D61F3C] hover:from-[#C81E1E] hover:to-[#B81632] text-white shadow-md shadow-rose-600/20 inline-flex items-center gap-1.5 transition-all hover:-translate-y-0.5"
               >
-                <span>Start 14-Day Trial</span>
+                <span>Start 12-Day Trial</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
               <Link

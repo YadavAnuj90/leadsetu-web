@@ -66,6 +66,7 @@ export interface AnalyticsCityItem {
 export interface AnalyticsStageItem {
   stage: string;
   label: string;
+  winProbability?: number;
   count: number;
   value: number;
 }

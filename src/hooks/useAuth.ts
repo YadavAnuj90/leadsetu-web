@@ -7,10 +7,12 @@ import { useAuthUxStore } from '@/store/auth-ux.store';
 import {
   loginApi,
   registerApi,
+  completeOnboardingApi,
   logoutApi,
   getMeApi,
   googleLoginApi,
   verifyTwoFactorLoginApi,
+  type CompleteOnboardingPayload,
 } from '@/lib/auth';
 import { getErrorMessage } from '@/lib/api-client';
 import type {
@@ -51,12 +53,21 @@ export function useAuth() {
         tenant: res.tenant,
         accessToken: res.accessToken,
       });
+
+      const needsOnboarding =
+        res.user.role !== 'super_admin' &&
+        (isNewWorkspace || res.tenant?.onboardingCompleted === false);
+
+      if (needsOnboarding) {
+        router.push('/onboarding');
+        return res;
+      }
+
       useAuthUxStore.getState().triggerWelcomeAnimation({
         userName: res.user.name,
         companyName: res.tenant?.companyName || res.tenant?.name,
-        roleLabel: isNewWorkspace
-          ? 'Workspace Owner'
-          : res.user.role === 'super_admin'
+        roleLabel:
+          res.user.role === 'super_admin'
             ? 'Super Admin'
             : res.user.role === 'owner'
               ? 'Workspace Owner'
@@ -65,7 +76,6 @@ export function useAuth() {
                 : res.user.role === 'support'
                   ? 'Support Engineer'
                   : 'CRM Member',
-        ...(isNewWorkspace ? { isNewWorkspace: true } : {}),
       });
       router.push(
         res.user.role === 'super_admin'
@@ -189,6 +199,37 @@ export function useAuth() {
     }
   }, [accessToken, updateProfile, clearAuth]);
 
+  const completeOnboarding = useCallback(
+    async (payload: CompleteOnboardingPayload) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await completeOnboardingApi(payload);
+        updateProfile({ user: res.user, tenant: res.tenant });
+        if (res.tenant?.planExpired) {
+          router.push('/settings/billing');
+          return res;
+        }
+
+        useAuthUxStore.getState().triggerWelcomeAnimation({
+          userName: res.user.name,
+          companyName: res.tenant?.companyName || res.tenant?.name,
+          roleLabel: res.user.jobRoleLabel || 'Workspace Owner',
+          isNewWorkspace: true,
+        });
+        router.push('/dashboard');
+        return res;
+      } catch (err) {
+        const message = getErrorMessage(err);
+        setError(message);
+        throw err;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [router, updateProfile],
+  );
+
   return {
     user,
     tenant,
@@ -202,6 +243,7 @@ export function useAuth() {
     verifyTwoFactorLogin,
     loginWithGoogle,
     register,
+    completeOnboarding,
     logout,
     requestLogout,
     refreshProfile,

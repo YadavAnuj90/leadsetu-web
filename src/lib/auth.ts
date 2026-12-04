@@ -16,6 +16,27 @@ export async function registerApi(payload: RegisterPayload): Promise<AuthRespons
   return data;
 }
 
+export interface CompleteOnboardingPayload {
+  yourRole: string;
+  companyName?: string;
+  businessEmail?: string;
+  phone?: string;
+  teamSize?: string;
+  businessMode?: TenantInfo['businessMode'];
+  city?: string;
+  logoUrl?: string;
+}
+
+export async function completeOnboardingApi(
+  payload: CompleteOnboardingPayload,
+): Promise<{ user: AuthUser; tenant: TenantInfo | null }> {
+  const { data } = await apiClient.post<{
+    user: AuthUser;
+    tenant: TenantInfo | null;
+  }>('/auth/complete-onboarding', payload);
+  return data;
+}
+
 export async function loginApi(payload: LoginPayload): Promise<LoginResult> {
   const { data } = await apiClient.post<LoginResult>('/auth/login', payload);
   return data;

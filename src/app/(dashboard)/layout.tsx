@@ -26,9 +26,21 @@ export default function DashboardLayout({
     if (isHydrated && !isAuthenticated) {
       router.replace('/login');
     } else if (isHydrated && isAuthenticated) {
+      if (user?.role !== 'super_admin' && tenant?.onboardingCompleted === false) {
+        router.replace('/onboarding');
+        return;
+      }
       refreshProfile();
     }
-  }, [isHydrated, isAuthenticated, pathname, router, refreshProfile]);
+  }, [
+    isHydrated,
+    isAuthenticated,
+    pathname,
+    router,
+    refreshProfile,
+    user?.role,
+    tenant?.onboardingCompleted,
+  ]);
 
   useEffect(() => {
     if (!isHydrated || !isAuthenticated) return;
@@ -78,9 +90,37 @@ export default function DashboardLayout({
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <Header onOpenMobileMenu={() => setMobileNavOpen(true)} />
         <SubscriptionDunningBanner
-          enabled={user?.role !== 'super_admin'}
+          enabled={
+            user?.role !== 'super_admin' && tenant?.hasPaidPlan !== false
+          }
           isAdmin={isAdmin}
         />
+        {user?.role !== 'super_admin' &&
+          tenant?.hasPaidPlan === false &&
+          !tenant?.planExpired && (
+            <div className="px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 border-b bg-gradient-to-r from-emerald-500/15 via-sky-500/15 to-indigo-500/15 text-brand-navy dark:text-sky-100 border-emerald-500/30">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>
+                  12-Day Free Sandbox ({Math.max(1, tenant?.daysUntilExpiry ?? 12)} days left) ·{' '}
+                  {Math.max(
+                    0,
+                    (tenant?.quotas?.maxMonthlyAiCalls ?? 25) -
+                      (tenant?.quotas?.aiCallsUsed ?? 0),
+                  )}{' '}
+                  Free AI Coins · Core CRM &amp; SIM Dialer Unlocked (Pro Broadcasts, Workflows &amp; Webhooks require a plan)
+                </span>
+              </div>
+              {isAdmin && (
+                <Link
+                  href="/settings/billing"
+                  className="px-3 py-1 rounded-lg bg-[#0057FF] hover:bg-blue-700 text-white text-[11px] font-extrabold shadow-xs whitespace-nowrap"
+                >
+                  Choose Starter / Growth Plan →
+                </Link>
+              )}
+            </div>
+          )}
         {(tenant?.quotas?.aiWarning ||
           tenant?.quotas?.waWarning ||
           tenant?.quotas?.aiExceeded ||
@@ -131,17 +171,29 @@ export default function DashboardLayout({
               </div>
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300">
-                  Subscription Plan Expired
+                  {tenant?.hasPaidPlan === false
+                    ? 'Subscription Activation Required'
+                    : 'Subscription Plan Expired'}
                 </span>
                 <h2 className="text-xl font-black text-brand-navy dark:text-white">
-                  All Manual &amp; AI Features Are Paused
+                  {tenant?.hasPaidPlan === false
+                    ? 'Activate a Plan to Unlock Your CRM'
+                    : 'All Manual & AI Features Are Paused'}
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your workspace subscription ended
-                  {tenant?.trialEndsAt
-                    ? ` on ${new Date(tenant.trialEndsAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}`
-                    : ''}
-                  . Your account remains open and all CRM data is safe, but Admin, Manager, and Team members cannot use any manual or AI module until the plan is renewed.
+                  {tenant?.hasPaidPlan === false ? (
+                    <>
+                      Your workspace profile is ready! DialMint does not assign a free Growth plan automatically — please choose Starter (₹999/mo), Growth (₹2,399/mo), or Enterprise (₹5,499/mo) and complete payment to unlock CRM modules.
+                    </>
+                  ) : (
+                    <>
+                      Your workspace subscription ended
+                      {tenant?.trialEndsAt
+                        ? ` on ${new Date(tenant.trialEndsAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}`
+                        : ''}
+                      . Your account remains open and all CRM data is safe, but Admin, Manager, and Team members cannot use any manual or AI module until the plan is renewed.
+                    </>
+                  )}
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/50 px-3.5 py-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
@@ -155,7 +207,9 @@ export default function DashboardLayout({
                     className="inline-flex items-center gap-2 rounded-xl bg-[#0057FF] px-5 py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-blue-700 transition"
                   >
                     <CreditCard className="w-4 h-4" />
-                    Open Platform Billing &amp; Renew Plan
+                    {tenant?.hasPaidPlan === false
+                      ? 'Choose Plan & Pay via Razorpay'
+                      : 'Open Platform Billing & Renew Plan'}
                   </Link>
                 ) : (
                   <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -178,19 +232,34 @@ export default function DashboardLayout({
                       : restriction.source === 'kill_switch'
                         ? 'Module Temporarily Unavailable'
                         : restriction.source === 'plan'
-                          ? 'Plan Entitlement Lock'
+                          ? tenant?.hasPaidPlan === false
+                            ? 'Pro Feature · Included in Starter / Growth'
+                            : 'Plan Entitlement Lock'
                           : 'Module Disabled'}
                 </span>
                 <h2 className="text-xl font-black text-brand-navy dark:text-white">
                   {restriction.source === 'admin_only'
                     ? 'Reserved for Workspace Admin'
-                    : `${restriction.label} Is Disabled`}
+                    : restriction.source === 'plan' && tenant?.hasPaidPlan === false
+                      ? `Upgrade to Unlock ${restriction.label}`
+                      : `${restriction.label} Is Disabled`}
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {restriction.reasonText}
+                  {restriction.source === 'plan' && tenant?.hasPaidPlan === false
+                    ? `You are exploring the 12-Day Free Sandbox (Core CRM, Leads, Kanban, Forms & 25 Free AI Coins). Activate Starter (₹999/mo), Growth (₹2,399/mo), or Enterprise (₹5,499/mo) to unlock ${restriction.label}.`
+                    : restriction.reasonText}
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {restriction.source === 'plan' && isAdmin && (
+                  <Link
+                    href="/settings/billing"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    Choose Plan &amp; Unlock Now
+                  </Link>
+                )}
                 <Link
                   href="/dashboard"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#0057FF] px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-700 transition"

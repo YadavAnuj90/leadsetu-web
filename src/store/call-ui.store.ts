@@ -80,7 +80,7 @@ export interface CallHistoryEntry {
   durationSeconds: number;
   setupTimeMs: number;
   endReason?: string;
-  callChannel?: 'webrtc' | 'sim_mobile';
+  callChannel?: 'webrtc' | 'sim_mobile' | 'whatsapp_voice' | 'cloud_telephony';
   callerType?: 'agent' | 'customer';
   customerPhone?: string;
   linkedEntityType?: '' | 'lead' | 'deal' | 'ticket' | 'contact';
